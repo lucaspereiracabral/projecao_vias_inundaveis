@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#032E53"><title>Projeção de Vias Inundáveis | Itajaí</title>
+<link rel="stylesheet" href="https://js.arcgis.com/4.34/esri/themes/light/main.css">
+<style>
+:root{--navy:#032E53;--green:#17B26A;--yellow:#FFC402;--red:#D92D20;--blue:#2496D4;--ink:#172033;--muted:#596779;--border:#dce3eb;--shadow:0 8px 28px #032e5326}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}body{display:flex;flex-direction:column;overflow:hidden;background:#eef3f6}button,input{font:inherit}button{cursor:pointer;min-height:44px;border:1px solid var(--border);border-radius:10px;background:white;color:var(--navy);padding:9px 12px;font-weight:650}button:hover{background:#edf4f8}button:disabled{opacity:.6;cursor:wait}button:focus-visible,input:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}.hidden{display:none!important}header{background:var(--navy);color:white;padding:12px max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:4px solid var(--green)}header h1{font-size:19px;margin:0}header p{font-size:12px;margin:3px 0 0;color:#d6e5f0}header button{background:transparent;color:white;border-color:#ffffff60;flex-shrink:0}header button:hover{background:#ffffff20}main{flex:1;min-height:0;position:relative}#viewDiv{position:absolute;inset:0}.panel{background:#fffffffa;box-shadow:var(--shadow);border:1px solid var(--border);border-radius:14px}#tools{position:absolute;z-index:5;top:14px;left:14px;width:355px;max-height:calc(100% - 70px);overflow:auto;padding:16px}h2{font-size:16px;color:var(--navy);margin:0 0 6px}.hint,.note{font-size:12px;line-height:1.5;color:var(--muted);margin:5px 0 10px}label{display:block;font-size:12px;font-weight:650;margin:10px 0 5px}input{width:100%;min-width:0;height:44px;padding:10px;border:1px solid #b7c5d3;border-radius:9px;font-size:16px;color:var(--ink);background:white}.searchLine{display:flex;gap:6px}.primary{background:var(--navy);color:white;border-color:var(--navy)}.primary:hover{background:#0b466f}.actions{display:flex;gap:7px;margin-top:9px}.actions button{flex:1;font-size:13px}#gps{background:var(--green);color:#032e53;border-color:var(--green)}#gps:hover{background:#36c784}#candidates{margin-top:8px;max-height:200px;overflow:auto}#candidates button{display:block;width:100%;text-align:left;font-size:13px;margin-bottom:5px}#result{border-left:4px solid var(--yellow);background:#fff9df;padding:12px;margin-top:12px;border-radius:8px}#result h3{font-size:14px;margin:0 0 5px;color:var(--navy)}#result p{font-size:12px;line-height:1.5;margin:4px 0}#result.error{border-color:var(--red);background:#fff0ed}.resultActions{display:flex;justify-content:flex-end}#clear{font-size:12px;min-height:36px;margin-top:5px}#status{position:absolute;z-index:8;bottom:35px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);padding:10px 14px;background:#fff4ec;border-left:4px solid var(--red);font-size:13px;border-radius:8px;box-shadow:var(--shadow)}#listPanel{position:absolute;z-index:5;right:14px;top:14px;width:320px;max-height:calc(100% - 70px);display:flex;flex-direction:column;overflow:hidden;transition:width .18s ease,max-height .18s ease}#listPanel.collapsed{width:220px}#toggleList{border:0;border-radius:0;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:15px;font-size:15px;background:white}#listBody{padding:0 15px 12px;display:flex;flex-direction:column;min-height:0}#listPanel.collapsed #listBody{display:none}#summary{font-size:12px;margin:9px 0;color:var(--muted)}#streetList{overflow:auto;min-height:0;max-height:48vh}.street{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;border:0;border-top:1px solid #e9eef2;border-radius:0;text-align:left;padding:12px 0;font-size:13px}.street span{min-width:0;overflow-wrap:anywhere}.street small{display:block;color:var(--muted);font-weight:400;margin-top:3px}.street b{white-space:nowrap;font-size:12px}.updatedAt{font-size:11px;color:var(--muted);margin-top:10px}.legend{font-size:12px;display:flex;align-items:center;gap:8px;padding-top:12px;border-top:1px solid var(--border);margin-top:12px}.line{width:28px;height:4px;border-radius:4px;background:var(--blue);flex-shrink:0}.empty{font-size:13px;line-height:1.5;padding:14px 0;color:var(--muted)}#loading{position:absolute;z-index:20;inset:0;display:grid;place-items:center;background:#ffffffde;color:var(--navy);padding:24px;text-align:center}dialog{border:0;border-radius:16px;width:min(570px,calc(100% - 24px));max-height:85dvh;box-shadow:var(--shadow);padding:22px}dialog::backdrop{background:#032e5399}dialog p{font-size:14px;line-height:1.6}dialog .dialogTop{display:flex;align-items:center;justify-content:space-between;gap:10px}.esri-popup__main-container{max-width:min(340px,calc(100vw - 24px))!important}
+@media(max-width:1180px) and (min-width:701px){
+#tools{width:300px;padding:13px}
+#listPanel{width:270px}
+#listPanel.collapsed{width:205px}
+header{padding-top:9px;padding-bottom:9px}
+header h1{font-size:17px}
+header p{font-size:11px}
+#toggleList{padding:12px;font-size:14px}
+.actions{gap:5px}
+.actions button{padding-left:8px;padding-right:8px}
+}
+@media(max-width:900px) and (min-width:701px){
+#tools{width:270px;padding:11px}
+#listPanel{width:245px}
+#listPanel.collapsed{width:190px}
+#tools h2{font-size:14px}
+.hint,.note{font-size:11px}
+}
+@media(max-width:700px){
+header{padding:8px 10px;border-bottom-width:3px;min-height:54px}
+header h1{font-size:15px;line-height:1.15}
+header p{font-size:10px}
+header button{font-size:12px;padding:6px 9px}
+#infoBtn{width:40px;height:40px;min-width:40px}
+#tools{top:8px;left:8px;right:8px;width:auto;padding:10px;max-height:44%;border-radius:12px}
+#tools h2,#intro{display:none}
+label{margin:0 0 5px}
+.searchLine{gap:5px}
+.searchLine button{padding-left:10px;padding-right:10px}
+.actions{margin-top:7px;gap:5px}
+.actions button{min-height:42px;padding:7px 8px}
+#result{margin-top:8px;padding:9px}
+#listPanel{top:auto;bottom:max(10px,env(safe-area-inset-bottom));left:auto;right:8px;width:min(330px,calc(100% - 16px));max-height:42%;border-radius:12px}
+#listPanel.collapsed{width:min(215px,calc(100% - 16px))}
+#toggleList{padding:11px 12px;font-size:13px;min-height:42px}
+#listBody{padding:0 12px 10px}
+#streetList{max-height:22vh}
+#listBody label{margin-top:2px}
+#summary{margin:7px 0}
+#status{bottom:72px;font-size:12px}
+#candidates{max-height:120px}
+.legend{margin-top:8px;padding-top:8px}
+.note{font-size:11px}
+.esri-ui-bottom-right{bottom:58px!important;right:6px!important}
+.esri-zoom{box-shadow:0 3px 12px #032e5330!important}
+}
+@media(max-height:620px){
+header p{display:none}
+header{padding-top:7px;padding-bottom:7px}
+#tools{max-height:58%;top:7px}
+#listPanel{max-height:58%;top:7px}
+#listPanel.collapsed{max-height:none}
+#streetList{max-height:28vh}
+}
+@media(max-height:480px){
+header h1{font-size:14px}
+#tools{max-height:62%}
+#listPanel{max-height:62%}
+}
+
+#changeLocation,.mobileLabel{display:none}#distanceDetails{margin-top:7px;font-size:12px;color:var(--muted)}#distanceDetails summary{cursor:pointer;min-height:36px;display:flex;align-items:center;text-decoration:underline}#resultDetail{color:var(--muted);overflow-wrap:anywhere}#result .note{margin-top:8px}#candidates:empty{display:none}
+@media(max-width:700px){
+header p{display:none}#tools{padding:10px;max-height:48%}#searchControls>form>label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#address{font-size:16px}.actions{gap:6px}.actions button{min-height:44px}.desktopLabel{display:none}.mobileLabel{display:inline}
+#tools.has-result:not(.editing-location) #searchControls{display:none}#tools.has-result #changeLocation{display:block;width:100%;min-height:44px;text-align:left;padding:8px 10px;font-size:13px}
+#tools.has-result .legend,#tools.has-result .updatedAt{display:none}#tools.has-result #result{margin-top:7px}
+#result h3{font-size:14px;line-height:1.35}#result p{font-size:12px;line-height:1.4}#clear{min-height:44px;margin-top:0;padding:5px 10px}.resultActions{margin-top:4px}.legend{font-size:11px;margin-top:8px;padding-top:7px}.updatedAt{font-size:10px;margin-top:5px}.refreshLabel{display:none}
+}
+#infoBtn{display:grid;place-items:center;width:44px;height:44px;min-width:44px;padding:0;border-radius:50%;font-family:Georgia,serif;font-size:23px;font-weight:700}#aboutMap .dialogTop h2{margin:0}#closeAbout{min-width:44px}#aboutMap{overscroll-behavior:contain}header>div{min-width:0}
+
+/* ============================================================
+   AJUSTE MOBILE - PAINEL DE VIAS
+   Quando recolhido, vira apenas um botão compacto no canto.
+   Quando aberto, aparece como painel inferior sem cobrir o mapa.
+============================================================ */
+@media (max-width:700px){
+
+  #listPanel{
+    position:absolute !important;
+    top:auto !important;
+    left:8px !important;
+    right:8px !important;
+    bottom:max(10px, env(safe-area-inset-bottom)) !important;
+    width:auto !important;
+    height:auto !important;
+    min-height:0 !important;
+    max-height:38vh !important;
+    border-radius:12px !important;
+    overflow:hidden !important;
+    background:#fffffffa !important;
+  }
+
+  #listPanel.collapsed{
+    left:auto !important;
+    right:8px !important;
+    bottom:max(10px, env(safe-area-inset-bottom)) !important;
+    width:auto !important;
+    min-width:0 !important;
+    max-width:calc(100vw - 16px) !important;
+    height:42px !important;
+    min-height:42px !important;
+    max-height:42px !important;
+    overflow:hidden !important;
+    border-radius:12px !important;
+  }
+
+  #listPanel.collapsed #listBody{
+    display:none !important;
+  }
+
+  #listPanel.collapsed #toggleList{
+    width:auto !important;
+    min-width:0 !important;
+    height:42px !important;
+    min-height:42px !important;
+    padding:0 12px !important;
+    gap:10px !important;
+    white-space:nowrap !important;
+    border-radius:12px !important;
+  }
+
+  #listPanel.collapsed #listTitle{
+    display:block !important;
+    max-width:210px !important;
+    overflow:hidden !important;
+    text-overflow:ellipsis !important;
+    white-space:nowrap !important;
+    font-size:12px !important;
+  }
+
+  #listPanel.collapsed #chevron{
+    flex:0 0 auto !important;
+    font-size:16px !important;
+    line-height:1 !important;
+  }
+
+  #listPanel:not(.collapsed) #toggleList{
+    min-height:42px !important;
+    padding:10px 12px !important;
+  }
+
+  #listPanel:not(.collapsed) #listBody{
+    display:flex !important;
+    max-height:calc(38vh - 42px) !important;
+    overflow:hidden !important;
+  }
+
+  #listPanel:not(.collapsed) #streetList{
+    max-height:20vh !important;
+    overflow:auto !important;
+  }
+}
+
+
+/* ============================================================
+   MOBILE
+   Remove completamente o painel/lista de vias no celular.
+   O painel continua disponível normalmente no desktop/tablet.
+============================================================ */
+@media (max-width:700px){
+  #listPanel{
+    display:none !important;
+  }
+
+  #status{
+    bottom:18px !important;
+  }
+
+  .esri-ui-bottom-right{
+    bottom:8px !important;
+    right:6px !important;
+  }
+}
+
+
+/* ============================================================
+   NOVO PADRÃO GEOITAJAÍ | MAPA EM TELA CHEIA
+   ============================================================ */
+html,body{
+  width:100%;
+  height:100%;
+  overflow:hidden;
+}
+
+body{
+  display:block!important;
+  background:#eef3f6;
+}
+
+header{
+  height:0!important;
+  min-height:0!important;
+  padding:0!important;
+  margin:0!important;
+  border:0!important;
+  background:transparent!important;
+  overflow:visible!important;
+}
+
+header>div{
+  display:none!important;
+}
+
+main{
+  position:relative;
+  width:100%;
+  height:100vh;
+  min-height:100vh;
+}
+
+#viewDiv{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+}
+
+#tools{
+  position:absolute!important;
+  z-index:8!important;
+  top:auto!important;
+  left:50%!important;
+  right:auto!important;
+  bottom:12px!important;
+  transform:translateX(-50%)!important;
+  width:min(900px,calc(100% - 28px))!important;
+  max-height:min(48vh,430px)!important;
+  overflow:auto!important;
+  padding:10px 12px!important;
+  border-radius:14px!important;
+  background:rgba(255,255,255,.97)!important;
+  box-shadow:0 10px 28px rgba(3,46,83,.18)!important;
+  backdrop-filter:blur(10px);
+}
+
+#tools h2,
+#intro,
+#tools .actions,
+#tools .legend,
+#tools .updatedAt{
+  display:none!important;
+}
+
+#searchControls>form>label{
+  position:absolute!important;
+  width:1px!important;
+  height:1px!important;
+  overflow:hidden!important;
+  clip-path:inset(50%)!important;
+  white-space:nowrap!important;
+}
+
+#addressForm{
+  margin:0;
+}
+
+.searchLine{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  gap:7px!important;
+}
+
+#address{
+  height:38px!important;
+  min-height:38px!important;
+  padding:7px 10px!important;
+  border-radius:10px!important;
+  font-size:14px!important;
+}
+
+#searchBtn{
+  height:38px!important;
+  min-height:38px!important;
+  padding:0 16px!important;
+  border-radius:10px!important;
+  background:var(--green)!important;
+  border-color:var(--green)!important;
+  color:#fff!important;
+  font-size:13px!important;
+  font-weight:800!important;
+}
+
+#searchBtn:hover{
+  background:var(--navy)!important;
+  border-color:var(--navy)!important;
+}
+
+#candidates{
+  margin-top:6px!important;
+  max-height:150px!important;
+}
+
+#candidates button{
+  min-height:34px!important;
+  padding:6px 8px!important;
+  margin-bottom:3px!important;
+  font-size:12px!important;
+}
+
+#result{
+  margin:8px 0 0!important;
+  padding:8px 10px!important;
+  border-radius:8px!important;
+}
+
+#result h3{
+  font-size:13px!important;
+  margin-bottom:3px!important;
+}
+
+#result p{
+  font-size:11.5px!important;
+  line-height:1.35!important;
+  margin:3px 0!important;
+}
+
+#distanceDetails{
+  margin-top:4px!important;
+  font-size:11px!important;
+}
+
+#distanceDetails summary{
+  min-height:28px!important;
+}
+
+.resultActions{
+  margin-top:3px!important;
+}
+
+#clear,
+#changeLocation{
+  min-height:32px!important;
+  height:32px!important;
+  padding:4px 9px!important;
+  font-size:11px!important;
+  border-radius:8px!important;
+}
+
+#tools.has-result #changeLocation{
+  margin-bottom:5px!important;
+}
+
+#listPanel{
+  top:12px!important;
+  right:12px!important;
+  width:275px!important;
+  max-height:calc(100% - 100px)!important;
+  border-radius:12px!important;
+}
+
+#listPanel.collapsed{
+  width:185px!important;
+}
+
+#toggleList{
+  min-height:38px!important;
+  padding:9px 11px!important;
+  font-size:12px!important;
+}
+
+#listBody{
+  padding:0 11px 9px!important;
+}
+
+#streetSearch{
+  height:36px!important;
+  min-height:36px!important;
+  font-size:13px!important;
+}
+
+.street{
+  min-height:36px!important;
+  padding:8px 0!important;
+  font-size:12px!important;
+}
+
+.mapQuickControls{
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  border-radius:2px;
+  box-shadow:0 1px 4px rgba(0,0,0,.28);
+}
+
+.mapQuickControls button,
+.esri-ui #infoBtn{
+  display:grid!important;
+  place-items:center!important;
+  width:32px!important;
+  height:32px!important;
+  min-width:32px!important;
+  min-height:32px!important;
+  padding:0!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:#fff!important;
+  color:#172033!important;
+  font-size:15px!important;
+  font-weight:800!important;
+  box-shadow:none!important;
+}
+
+.mapQuickControls button + button{
+  border-top:1px solid #d9dfe5!important;
+}
+
+.mapQuickControls button:hover,
+.esri-ui #infoBtn:hover{
+  background:#f4f7fb!important;
+}
+
+.esri-ui #infoBtn{
+  font-family:Georgia,serif!important;
+  font-size:17px!important;
+  border-top:1px solid #d9dfe5!important;
+}
+
+.esri-ui-top-left{
+  top:10px!important;
+  left:10px!important;
+}
+
+.esri-zoom{
+  box-shadow:0 1px 4px rgba(0,0,0,.28)!important;
+}
+
+.esri-zoom .esri-widget--button{
+  width:32px!important;
+  height:32px!important;
+}
+
+#status{
+  bottom:74px!important;
+  font-size:12px!important;
+  padding:8px 11px!important;
+}
+
+/* Remove a faixa branca de atribuição inferior */
+.esri-attribution{
+  position:absolute!important;
+  left:auto!important;
+  right:6px!important;
+  bottom:4px!important;
+  width:auto!important;
+  max-width:calc(100% - 12px)!important;
+  min-height:0!important;
+  height:auto!important;
+  padding:2px 5px!important;
+  margin:0!important;
+  background:rgba(255,255,255,.78)!important;
+  border-radius:4px!important;
+  box-shadow:none!important;
+  font-size:9px!important;
+  line-height:1.1!important;
+  z-index:2!important;
+}
+
+.esri-attribution__sources,
+.esri-attribution__powered-by{
+  font-size:9px!important;
+  line-height:1.1!important;
+  padding:0!important;
+  margin:0!important;
+}
+
+.esri-attribution__powered-by{
+  margin-left:5px!important;
+}
+
+@media(max-width:700px){
+  #tools{
+    left:7px!important;
+    right:7px!important;
+    bottom:max(7px,env(safe-area-inset-bottom))!important;
+    transform:none!important;
+    width:auto!important;
+    max-height:46vh!important;
+    padding:7px!important;
+    border-radius:12px!important;
+  }
+
+  #address{
+    height:36px!important;
+    min-height:36px!important;
+    font-size:14px!important;
+  }
+
+  #searchBtn{
+    height:36px!important;
+    min-height:36px!important;
+    padding:0 12px!important;
+    font-size:12px!important;
+  }
+
+  #result{
+    padding:7px 8px!important;
+  }
+
+  #result h3{font-size:12.5px!important}
+  #result p{font-size:11px!important}
+
+  #listPanel{
+    display:none!important;
+  }
+
+  .esri-ui-top-left{
+    top:7px!important;
+    left:7px!important;
+  }
+
+  #status{
+    bottom:66px!important;
+  }
+
+  .esri-attribution{
+    right:4px!important;
+    bottom:3px!important;
+    max-width:calc(100% - 8px)!important;
+    font-size:8px!important;
+    opacity:.82;
+  }
+
+  .esri-attribution__sources,
+  .esri-attribution__powered-by{
+    font-size:8px!important;
+  }
+}
+
+
+/* Situação pública da camada: não confundir horário de consulta com edição. */
+#projectionCard{
+  position:absolute;
+  z-index:7;
+  top:12px;
+  left:50%;
+  transform:translateX(-50%);
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  width:min(360px,calc(100% - 112px));
+  padding:12px 14px;
+  border:1px solid var(--border);
+  border-left:4px solid var(--green);
+  border-radius:12px;
+  background:rgba(255,255,255,.97);
+  box-shadow:var(--shadow);
+  backdrop-filter:blur(8px);
+  pointer-events:none;
+}
+#projectionCard[data-state="empty"]{border-left-color:#e5a400}
+#projectionCard[data-state="error"]{border-left-color:var(--red)}
+#projectionCard .projectionIcon{
+  display:grid;
+  place-items:center;
+  flex:0 0 25px;
+  width:25px;
+  height:25px;
+  border-radius:50%;
+  background:#e5f6ec;
+  color:#17663c;
+  font-size:15px;
+  font-weight:800;
+}
+#projectionCard[data-state="empty"] .projectionIcon{background:#fff2cc;color:#986900}
+#projectionCard[data-state="error"] .projectionIcon{background:#ffe8e6;color:#a9251c}
+#projectionCard .projectionCopy{min-width:0}
+#projectionCardTitle{display:block;color:var(--navy);font-size:13px;line-height:1.3}
+#projectionCardDetail{margin:4px 0 0;font-size:12px;line-height:1.45;color:var(--ink)}
+#projectionCardMeta{display:block;margin-top:5px;font-size:10.5px;line-height:1.35;color:var(--muted)}
+@media (min-width:701px) and (max-width:1180px){
+  #projectionCard{left:calc((100% - 290px)/2);width:270px}
+}
+@media(max-width:700px){
+  #projectionCard{
+    top:8px;
+    width:calc(100% - 104px);
+    padding:9px 10px;
+    gap:8px;
+    border-radius:10px;
+  }
+  #projectionCard .projectionIcon{width:21px;height:21px;flex-basis:21px;font-size:13px}
+  #projectionCardTitle{font-size:11.5px}
+  #projectionCardDetail{font-size:10.5px;margin-top:3px}
+  #projectionCardMeta{font-size:9.5px;margin-top:3px}
+}
+
+/* Seleção de ponto sob demanda: navegação normal até o botão ser ativado. */
+.esri-ui #selectMapBtn{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  width:auto;
+  min-width:145px;
+  max-width:200px;
+  min-height:36px;
+  padding:7px 11px;
+  border:1px solid #b9cbd9;
+  border-radius:9px;
+  background:rgba(255,255,255,.97);
+  color:var(--navy);
+  box-shadow:0 2px 9px rgba(3,46,83,.18);
+  font-size:12px;
+  font-weight:750;
+  line-height:1.25;
+  text-align:center;
+  white-space:normal;
+}
+.esri-ui #selectMapBtn:hover{background:#eaf2f8}
+.esri-ui #selectMapBtn[aria-pressed="true"]{
+  background:var(--navy);
+  border-color:var(--navy);
+  color:white;
+}
+#viewDiv.selecting-map .esri-view-surface{cursor:crosshair!important}
+#mapSelectionHint{
+  position:absolute;
+  z-index:11;
+  bottom:84px;
+  left:50%;
+  transform:translateX(-50%);
+  width:max-content;
+  max-width:calc(100% - 24px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:7px 11px;
+  padding:9px 12px;
+  border:1px solid #b9cbd9;
+  border-left:4px solid var(--green);
+  border-radius:10px;
+  background:#fff;
+  color:var(--navy);
+  box-shadow:var(--shadow);
+  font-size:12px;
+  font-weight:650;
+  text-align:center;
+}
+#cancelMapSelection{
+  min-height:30px;
+  padding:4px 9px;
+  border-radius:7px;
+  font-size:12px;
+}
+@media(max-width:700px){
+  .esri-ui #selectMapBtn{min-width:120px;max-width:165px;font-size:11px;padding:7px 9px}
+  #mapSelectionHint{bottom:65px;font-size:11px;padding:8px 10px}
+}
+
+/* Seletor integrado à barra de ações do mapa: compacto e alinhado com Home/GPS. */
+.esri-ui .mapQuickControls #selectMapBtn{
+  display:grid!important;
+  place-items:center!important;
+  width:32px!important;
+  min-width:32px!important;
+  max-width:32px!important;
+  height:32px!important;
+  min-height:32px!important;
+  max-height:32px!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-top:1px solid #d9dfe5!important;
+  border-radius:0!important;
+  background:#fff!important;
+  color:var(--navy)!important;
+  box-shadow:none!important;
+  font-size:20px!important;
+  font-weight:750!important;
+  line-height:1!important;
+  white-space:nowrap!important;
+}
+.esri-ui .mapQuickControls #selectMapBtn:hover{
+  background:#edf4f8!important;
+}
+.esri-ui .mapQuickControls #selectMapBtn[aria-pressed="true"]{
+  background:var(--navy)!important;
+  color:#fff!important;
+}
+.esri-ui .mapQuickControls #selectMapBtn:focus-visible{
+  outline:2px solid var(--yellow)!important;
+  outline-offset:-3px!important;
+}
+</style>
+</head>
+<body>
+<header><div><h1>Projeção de Vias Inundáveis</h1><p>Defesa Civil de Itajaí · Informações para a população</p></div><button id="infoBtn" type="button" aria-label="Sobre o mapa" title="Sobre o mapa" aria-haspopup="dialog" aria-controls="aboutMap">i</button></header>
+<main><div id="viewDiv" aria-label="Mapa da Projeção de Vias Inundáveis em Itajaí"></div>
+<section id="tools" class="panel" aria-label="Consultar localização"><h2>Consulte um local</h2><p id="intro" class="hint">Pesquise seu endereço ou use o GPS para consultar as vias nas proximidades.</p>
+<div id="searchControls"><form id="addressForm"><label for="address">Rua e número em Itajaí</label><div class="searchLine"><input id="address" type="search" placeholder="Ex.: Rua Uruguai, 458" autocomplete="street-address" required><button id="searchBtn" class="primary" type="submit">Buscar</button></div></form>
+<div id="candidates" aria-live="polite"></div><div class="actions"><button id="gps" type="button">◎ Usar meu GPS</button><button id="overview" type="button">Ver todas as vias</button></div>
+</div><button id="changeLocation" type="button" aria-expanded="false" aria-controls="searchControls">⌕ Consultar outro local</button>
+<section id="result" class="hidden" role="status" aria-live="polite"><h3 id="resultTitle"></h3><p id="resultText"></p><p id="resultDetail"></p><p id="safetyNote" class="note"></p><details id="distanceDetails" class="hidden"><summary>Distância e precisão</summary><p id="distanceText"></p></details><div class="resultActions"><button id="clear" type="button">Limpar local</button></div></section>
+<div class="legend"><span class="line"></span><span class="desktopLabel">Projeção de Vias Inundáveis</span><span class="mobileLabel">Vias sensíveis</span></div><div class="updatedAt">Aguardando consulta...</div></section>
+<aside id="listPanel" class="panel collapsed"><button id="toggleList" type="button" aria-expanded="false" aria-controls="listBody"><span id="listTitle">Vias</span><span id="chevron" aria-hidden="true">+</span></button><div id="listBody"><label for="streetSearch">Filtrar vias</label><input id="streetSearch" type="search" placeholder="Nome da via"><p id="summary">Consultando...</p><div id="streetList"></div></div></aside>
+<section id="projectionCard" class="hidden" role="status" aria-live="polite" aria-atomic="true" aria-label="Situação da projeção de vias inundáveis">
+  <span class="projectionIcon" id="projectionCardIcon" aria-hidden="true">i</span>
+  <div class="projectionCopy"><strong id="projectionCardTitle"></strong><p id="projectionCardDetail"></p><small id="projectionCardMeta"></small></div>
+</section>
+<div id="mapSelectionHint" class="hidden" role="status" aria-live="polite">Toque no ponto do mapa que deseja analisar. <button id="cancelMapSelection" type="button">Cancelar</button></div>
+<div id="status" class="hidden" role="status"></div><div id="loading">Carregando as vias...</div></main>
+
+<dialog id="aboutMap" aria-labelledby="aboutTitle">
+<div class="dialogTop"><h2 id="aboutTitle">Sobre o mapa</h2><button id="closeAbout" type="button" aria-label="Fechar informações" autofocus>×</button></div>
+<p>Este mapa apresenta as vias com projeção de inundação cadastradas pela Defesa Civil de Itajaí, destacadas em azul. Para consultar um local específico, pesquise um endereço, ative o GPS do seu dispositivo ou clique em "Selecionar local no mapa" e depois no ponto desejado.
+
+<p>As informações são atualizadas automaticamente a cada minuto, acompanhando o cadastro oficial.
+
+<p>Como os dados são gerados (Modelo HAND - INPE)<p>
+
+
+Os dados de projeção deste mapa foram analisados e extraídos a partir do modelo HAND (Height Above the Nearest Drainage ou Altura Acima da Drenagem Mais Próxima), uma tecnologia desenvolvida pelo Instituto Nacional de Pesquisas Espaciais (INPE).
+
+<p>Atenção: A ausência de vias marcadas próximas a você não garante risco zero. O mapa indica áreas com potencial de inundação segundo o modelo, mas não confirma o status da via em tempo real (se está alagada agora ou se é segura para o trânsito). Mantenha a atenção constante e siga rigorosamente os alertas e orientações da Defesa Civil.<p>
+
+
+
+
+</p>
+</dialog>
+<script src="https://js.arcgis.com/4.34/"></script>
+<script>
+'use strict';
+const VIAS_URL='https://arcgis.itajai.sc.gov.br/server/rest/services/Hosted/vias_geo_defesa_civil_2026_view/FeatureServer/0';
+const PUBLIC_FILTER="(vias_sensiveis = '1' OR vias_sensiveis = 'sim' OR vias_sensiveis = 'Sim' OR vias_sensiveis = 'SIM')";
+const REFRESH_MS=60000, NEARBY_METERS=1000;
+const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const km=n=>Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+/* Remove CEP dos endereços retornados pelo geocodificador. */
+function removerCepEndereco(valor){
+  return String(valor ?? '')
+    .replace(/\s*,?\s*\b\d{5}-?\d{3}\b(?=\s*,|\s*$)/g, '')
+    .replace(/\s*,\s*,+/g, ', ')
+    .replace(/,\s*$/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+$('infoBtn').onclick=()=>$('aboutMap').showModal();
+$('closeAbout').onclick=()=>$('aboutMap').close();
+$('aboutMap').addEventListener('click',e=>{if(e.target!==$('aboutMap'))return;const r=$('aboutMap').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('aboutMap').close()});
+$('aboutMap').addEventListener('close',()=>$('infoBtn').focus());
+function notify(s){$('status').textContent=s;$('status').classList.remove('hidden')}
+function collapseList(collapsed){
+  $('listPanel').classList.toggle('collapsed',collapsed);
+  $('toggleList').setAttribute('aria-expanded',String(!collapsed));
+  $('chevron').textContent=collapsed?'+':'−';
+  requestAnimationFrame(()=>{ if(typeof fitControls==='function') fitControls(); });
+}
+if(matchMedia('(max-width:700px)').matches){
+  collapseList(true);
+}else{
+  collapseList(true);
+}
+$('toggleList').onclick=()=>collapseList(!$('listPanel').classList.contains('collapsed'));
+if(typeof require==='undefined'){$('loading').textContent='Não foi possível carregar o mapa. Verifique sua conexão e recarregue a página.'}
+else require(['esri/config','esri/Map','esri/views/MapView','esri/layers/FeatureLayer','esri/layers/GraphicsLayer','esri/Graphic','esri/geometry/Point','esri/geometry/projection','esri/geometry/geometryEngine','esri/request'],(config,Map,MapView,FeatureLayer,GraphicsLayer,Graphic,Point,projection,geometryEngine,esriRequest)=>{
+config.request.interceptors.push({urls:VIAS_URL.replace(/\/0$/,''),before(p){p.requestOptions.query={...p.requestOptions.query,_ts:Date.now()}}});
+const layer=new FeatureLayer({url:VIAS_URL,title:'​Projeção de Vias Inundáveis',outFields:['*'],definitionExpression:PUBLIC_FILTER,renderer:{type:'simple',symbol:{type:'simple-line',color:[36,150,212,.96],width:3}},popupEnabled:false});
+const markerLayer=new GraphicsLayer({title:'Local consultado',listMode:'hide'}),map=new Map({basemap:'osm',layers:[layer,markerLayer]});
+const view=new MapView({container:'viewDiv',map,center:[-48.7350,-26.9350],zoom:12,constraints:{snapToZoom:false},popupEnabled:false});view.ui.move('zoom','top-left');
+/* Controles rápidos: Home + GPS + Sobre */
+const quickControls=document.createElement('div');
+quickControls.className='mapQuickControls';
+
+const homeMapBtn=document.createElement('button');
+homeMapBtn.type='button';
+homeMapBtn.title='Centralizar em Itajaí';
+homeMapBtn.setAttribute('aria-label','Centralizar em Itajaí');
+homeMapBtn.textContent='⌂';
+
+const gpsMapBtn=document.createElement('button');
+gpsMapBtn.type='button';
+gpsMapBtn.title='Usar meu GPS';
+gpsMapBtn.setAttribute('aria-label','Usar meu GPS');
+gpsMapBtn.textContent='◎';
+
+quickControls.append(homeMapBtn,gpsMapBtn);
+view.ui.add(quickControls,'top-left');
+view.ui.add($('infoBtn'),'top-left');
+
+// A análise por toque só ocorre depois que a pessoa escolhe este modo.
+const selectMapBtn=document.createElement('button');
+selectMapBtn.id='selectMapBtn';
+selectMapBtn.type='button';
+selectMapBtn.textContent='⌖';
+selectMapBtn.title='Selecionar local no mapa para análise';
+selectMapBtn.setAttribute('aria-label','Selecionar local no mapa para análise');
+selectMapBtn.setAttribute('aria-pressed','false');
+// Incorpora o seletor à mesma barra de ícones Home/GPS, sem botão flutuante solto.
+quickControls.appendChild(selectMapBtn);
+
+let selectingMapPoint=false;
+function setMapSelection(active){
+  selectingMapPoint=Boolean(active);
+  selectMapBtn.setAttribute('aria-pressed',String(selectingMapPoint));
+  selectMapBtn.textContent=selectingMapPoint?'×':'⌖';
+  selectMapBtn.title=selectingMapPoint?'Cancelar seleção de ponto':'Selecionar local no mapa para análise';
+  selectMapBtn.setAttribute('aria-label',selectingMapPoint?'Cancelar seleção no mapa':'Selecionar local no mapa para análise');
+  $('mapSelectionHint').classList.toggle('hidden',!selectingMapPoint);
+  $('viewDiv').classList.toggle('selecting-map',selectingMapPoint);
+}
+selectMapBtn.onclick=()=>setMapSelection(!selectingMapPoint);
+$('cancelMapSelection').onclick=()=>setMapSelection(false);
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&selectingMapPoint)setMapSelection(false);
+});
+
+homeMapBtn.onclick=()=>{
+  zoomToken++;
+  view.goTo({
+    center:[-48.7350,-26.9350],
+    zoom:12
+  },{duration:500}).catch(()=>{});
+};
+
+gpsMapBtn.onclick=()=>{
+  $('gps').click();
+};
+
+// Reserva espaço para manter o ponto consultado na parte visível do mapa.
+function fitControls(){
+  const mobile=matchMedia('(max-width:700px)').matches;
+  const collapsed=$('listPanel').classList.contains('collapsed');
+
+  if(mobile){
+    view.padding={
+      top:8,
+      bottom:76,
+      left:8,
+      right:8
+    };
+  }else{
+    view.padding={
+      top:8,
+      bottom:76,
+      left:8,
+      right:collapsed?205:295
+    };
+  }
+}
+const controlsObserver=new ResizeObserver(fitControls);controlsObserver.observe($('tools'));controlsObserver.observe($('listPanel'));window.addEventListener('resize',fitControls);fitControls();
+setTimeout(()=>{if(!$('loading').classList.contains('hidden')){$('loading').classList.add('hidden');notify('O carregamento está demorando. Verifique sua conexão; a consulta continua em andamento.')}},25000);
+let summaries=[],busy=false,loaded=false,lastRefresh=0,lastCount=null,selected=null,selectionToken=0,searchToken=0,zoomToken=0,lastKnownEditDate=null;
+const projectionReady=projection.load();projectionReady.catch(()=>{});
+const NO_NEARBY_NOTE='A ausência de vias sensíveis próximas não garante ausência de risco. Siga sempre as orientações da Defesa Civil.';
+const NEARBY_NOTE='Mantenha a atenção e siga as orientações e alertas emitidos pela Defesa Civil.';
+
+const DATE_TIME_FORMAT=new Intl.DateTimeFormat('pt-BR',{
+  timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',year:'numeric',
+  hour:'2-digit',minute:'2-digit',hour12:false
+});
+function toValidDate(value){
+  if(value===null||value===undefined||value==='')return null;
+  let time;
+  if(typeof value==='number'||/^\d{10,13}$/.test(String(value))){
+    const n=Number(value);
+    time=n<1e11?n*1000:n;
+  }else time=Date.parse(value);
+  return Number.isFinite(time)&&time>0?new Date(time):null;
+}
+function fmtDateTime(value){
+  const date=value instanceof Date?value:toValidDate(value);
+  return date&&!Number.isNaN(date.getTime())?DATE_TIME_FORMAT.format(date).replace(',',' às'):null;
+}
+function renderProjectionCard(count,updatedAt=null,state='ok'){
+  const card=$('projectionCard');
+  const title=$('projectionCardTitle');
+  const detail=$('projectionCardDetail');
+  const meta=$('projectionCardMeta');
+  card.dataset.state=state==='ok'&&count===0?'empty':state;
+  card.classList.remove('hidden');
+  // Não exibir horário de consulta, contagens nem informações técnicas no card.
+  meta.textContent='';
+  if(state==='error'){
+    $('projectionCardIcon').textContent='!';
+    title.textContent='Consulta temporariamente indisponível';
+    detail.textContent='Não foi possível confirmar a projeção de vias neste momento.';
+  }else if(count===0){
+    $('projectionCardIcon').textContent='i';
+    title.textContent='Sem projeção de vias inundadas no momento.';
+    detail.textContent='A ausência de trechos destacados não garante a ausência de risco.';
+  }else{
+    $('projectionCardIcon').textContent='✓';
+    title.textContent='Vias com projeção de inundação';
+    const data=fmtDateTime(updatedAt);
+    detail.textContent=data?`Última atualização: ${data}`:'Última atualização: não informada';
+  }
+}
+function getEditDateField(){
+  const fields=layer.fields||[];
+  const declared=layer.editFieldsInfo?.editDateField;
+  if(declared&&fields.some(f=>f.name===declared))return declared;
+  return fields.find(f=>f.type==='date'&&/^(last_edited_date|lasteditdate|editdate|modified_date|updated_at|data_atualizacao|dt_atualizacao|ultima_atualizacao)$/i.test(f.name))?.name||null;
+}
+async function getLastLayerEditDate(features,editDateField){
+  let recordDate=null;
+  if(editDateField){
+    for(const feature of features){
+      const date=toValidDate(feature.attributes?.[editDateField]);
+      if(date&&(!recordDate||date>recordDate))recordDate=date;
+    }
+  }
+  // Consulta metadados a cada ciclo: layer.load() mantém o valor inicial em cache.
+  try{
+    const metadata=await Promise.race([
+      esriRequest(VIAS_URL,{
+        query:{f:'json',_ts:Date.now()},responseType:'json'
+      }).then(response=>response.data),
+      new Promise(resolve=>setTimeout(()=>resolve(null),7000))
+    ]);
+    const info=metadata?.editingInfo||{};
+    const serviceDate=toValidDate(info.dataLastEditDate)
+      ||toValidDate(info.lastEditDate)
+      ||toValidDate(metadata?.lastEditDate);
+    if(serviceDate)return serviceDate;
+  }catch(error){console.warn('Metadados de edição indisponíveis:',error)}
+  return recordDate||toValidDate(layer.editingInfo?.dataLastEditDate)
+    ||toValidDate(layer.editingInfo?.lastEditDate);
+}
+
+function result(title,text,detail='',error=false,safety='',extra=''){
+  $('tools').classList.add('has-result');$('result').classList.remove('hidden');$('result').classList.toggle('error',error);
+  $('resultTitle').textContent=title;$('resultText').textContent=text;$('resultDetail').textContent=detail;
+  $('safetyNote').textContent=safety;$('safetyNote').classList.toggle('hidden',!safety);
+  $('distanceText').textContent=extra;$('distanceDetails').classList.toggle('hidden',!extra);
+}
+function compactSearch(){ $('tools').classList.remove('editing-location');$('changeLocation').setAttribute('aria-expanded','false');$('changeLocation').textContent='⌕ Consultar outro local';$('distanceDetails').open=false }
+$('changeLocation').onclick=()=>{const open=$('tools').classList.toggle('editing-location');$('changeLocation').setAttribute('aria-expanded',String(open));$('changeLocation').textContent=open?'Recolher busca':'⌕ Consultar outro local';if(open)$('address').focus()};
+function renderList(){const term=norm($('streetSearch').value),items=summaries.filter(x=>norm(x.name).includes(term));$('listTitle').textContent=lastCount===0?'Nenhuma via no mapa':`Vias sensíveis (${summaries.length})`;$('summary').textContent=term?`${items.length} de ${summaries.length} vias`:`${summaries.length} vias · ${km(summaries.reduce((n,x)=>n+x.km,0))} km`;$('streetList').innerHTML=items.length?items.map(x=>`<button class="street" type="button" data-index="${summaries.indexOf(x)}"><span>${esc(x.name)}<small>Toque para ver no mapa</small></span><b>${km(x.km)} km</b></button>`).join(''):`<div class="empty">${lastCount===0?'Não há vias indicadas no mapa no momento. A página verifica novas informações a cada minuto. Continue acompanhando as orientações oficiais.':'Nenhuma via encontrada para este filtro.'}</div>`}
+$('streetSearch').oninput=renderList;
+async function goExtent(where=PUBLIC_FILTER){const token=++zoomToken;try{const q=layer.createQuery();q.where=where;const r=await layer.queryExtent(q);if(token!==zoomToken)return;if(r.extent&&r.count)await view.goTo(r.extent.expand(1.25));else if(where===PUBLIC_FILTER)await view.goTo({center:[-48.7350,-26.9350],zoom:12})}catch(e){if(e.name!=='AbortError')notify('Não foi possível enquadrar as vias agora.')}}
+$('overview').onclick=()=>{if(matchMedia('(max-width:700px)').matches)collapseList(true);goExtent()};
+$('streetList').onclick=e=>{const row=e.target.closest('[data-index]');if(!row)return;const item=summaries[Number(row.dataset.index)];if(matchMedia('(max-width:700px)').matches)collapseList(true);const clause=item.raw===null?'nome IS NULL':`nome = '${String(item.raw).replaceAll("'","''")}'`;goExtent(`${PUBLIC_FILTER} AND (${clause})`)};
+async function fetchBatches(ids,fields,geometry=false,token=null){const output=[];for(let i=0;i<ids.length;i+=300){if(token!==null&&token!==selectionToken)return null;const q=layer.createQuery();q.where=PUBLIC_FILTER;q.objectIds=ids.slice(i,i+300);q.outFields=fields;q.returnGeometry=geometry;if(geometry)q.outSpatialReference={wkid:31982};const r=await layer.queryFeatures(q);if(r.exceededTransferLimit)throw new Error('Consulta incompleta. Tente novamente.');output.push(...r.features)}return output}
+async function update(){
+  if(busy)return;
+  busy=true;
+  try{
+    await layer.load();
+    const q=layer.createQuery();
+    q.where=PUBLIC_FILTER;
+    const ids=await layer.queryObjectIds(q)||[];
+    const editDateField=getEditDateField();
+    const fields=['nome','st_length_','SHAPE__Length'];
+    if(editDateField)fields.push(editDateField);
+    const features=await fetchBatches(ids,fields);
+    const groups=new globalThis.Map();
+    for(const f of features){
+      const raw=f.attributes.nome??null,key=raw;
+      let item=groups.get(key);
+      if(!item){
+        item={raw,name:String(raw||'Via sem nome cadastrado').trim()||'Via sem nome cadastrado',count:0,km:0};
+        groups.set(key,item);
+      }
+      item.count++;
+      item.km+=(Number(f.attributes.st_length_)||Number(f.attributes.SHAPE__Length)||0)/1000;
+    }
+    summaries=[...groups.values()].sort((a,b)=>b.km-a.km);
+    const returning=lastCount===0&&features.length>0;
+    lastCount=features.length;
+    loaded=true;
+    renderList();
+    layer.refresh();
+    lastRefresh=Date.now();
+    $('status').classList.add('hidden');
+    document.querySelectorAll('.updatedAt').forEach(el=>el.innerHTML=`Consultado às ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}<span class="refreshLabel"> · Verificação a cada minuto</span>`);
+    // A presença de vias altera o card imediatamente após a consulta principal.
+    if(features.length){
+      // Conservar a data conhecida durante as atualizações para evitar piscar o card.
+      renderProjectionCard(features.length,lastKnownEditDate);
+      const checkedAt=lastRefresh;
+      getLastLayerEditDate(features,editDateField).then(editedAt=>{
+        // Não sobrescrever o card com um retorno de consulta anterior.
+        if(checkedAt===lastRefresh){
+          lastKnownEditDate=editedAt||lastKnownEditDate;
+          renderProjectionCard(features.length,lastKnownEditDate);
+        }
+      }).catch(error=>console.warn('Falha na leitura da última edição:',error));
+    }else{
+      lastKnownEditDate=null;
+      renderProjectionCard(0);
+    }
+    if(returning&&!selected)goExtent();
+    if(selected)checkNearby(selected,false);
+  }catch(e){
+    console.error(e);
+    renderProjectionCard(null,null,'error');
+    notify(loaded
+      ?'Não foi possível atualizar. Os dados exibidos podem estar desatualizados.'
+      :'Não foi possível consultar as vias. Tentaremos novamente automaticamente.');
+    if(!loaded){
+      $('summary').textContent='Consulta indisponível';
+      $('streetList').innerHTML='<p class="empty">Não foi possível carregar a lista.</p>';
+    }
+    if(selected){
+      selectionToken++;
+      result('Consulta indisponível','Não foi possível verificar a proximidade com dados atualizados. Tente novamente em instantes.','',true);
+    }
+  }finally{
+    busy=false;
+    $('loading').classList.add('hidden');
+  }
+}
+async function checkNearby(location,move=true){if(move)compactSearch();const token=++selectionToken;selected=location;zoomToken++;markerLayer.removeAll();markerLayer.add(new Graphic({geometry:location.point,symbol:{type:'simple-marker',style:'circle',size:14,color:'#032E53',outline:{color:'#FFC402',width:3}}}));result('Consultando vias próximas…',location.label);if(move){if(matchMedia('(max-width:700px)').matches)collapseList(true);view.goTo({target:location.point,zoom:16}).catch(()=>{})}try{await layer.load();await projectionReady;if(token!==selectionToken)return;const pointUTM=projection.project(location.point,{wkid:31982});if(!pointUTM)throw new Error('Falha na projeção');const q=layer.createQuery();q.where=PUBLIC_FILTER;q.geometry=location.point;q.distance=NEARBY_METERS;q.units='meters';q.spatialRelationship='intersects';const ids=await layer.queryObjectIds(q)||[];const features=await fetchBatches(ids,['nome'],true,token);if(token!==selectionToken||features===null)return;let nearest=null;let nearbyCount=0;
+for(const f of features){
+  if(!f.geometry)throw new Error('Geometria indisponível para consulta');
+  const c=geometryEngine.nearestCoordinate(f.geometry,pointUTM);
+  if(!c)throw new Error('Não foi possível calcular a distância');
+  if(c.distance<=NEARBY_METERS){nearbyCount++;if(!nearest||c.distance<nearest.distance)nearest={distance:c.distance,coordinate:c.coordinate,name:f.attributes.nome||'Via sem nome cadastrado'}}
+}
+const accuracy=location.accuracy?`Precisão informada pelo GPS: aproximadamente ${Math.round(location.accuracy)} m.`:'';
+if(nearbyCount>0){
+  result('Via sensível a inundação encontrada em até 1 km',
+    'Identificamos vias sensíveis a inundação próximas a este endereço.',
+    'Ponto selecionado no mapa',false,NEARBY_NOTE,
+    `${location.label}. Via mais próxima: ${nearest.name}, a aproximadamente ${Math.round(nearest.distance)} m em linha reta. ${accuracy}`);
+  markerLayer.add(new Graphic({geometry:nearest.coordinate,symbol:{type:'simple-marker',size:10,color:'#2496D4',outline:{color:'white',width:2}}}));
+}else result('Nenhuma via encontrada em até 1 km',
+  'Não encontramos vias sensíveis a inundação próximas a este endereço.',
+  'Ponto selecionado no mapa',false,NO_NEARBY_NOTE,`${location.label}. Raio consultado: 1 km. ${accuracy}`);
+}catch(e){if(token!==selectionToken)return;console.error(e);result('Não foi possível verificar','A consulta de proximidade está indisponível. Tente novamente em instantes.','',true)}}
+$('clear').onclick=()=>{setMapSelection(false);selectionToken++;selected=null;markerLayer.removeAll();$('result').classList.add('hidden');$('tools').classList.remove('has-result');compactSearch()};
+view.on('click',e=>{
+  // Toques normais movimentam/inspecionam o mapa sem disparar consultas.
+  if(!selectingMapPoint||!e.mapPoint)return;
+  setMapSelection(false);
+  checkNearby({point:e.mapPoint,label:'Ponto selecionado no mapa'});
+});
+$('gps').onclick=()=>{setMapSelection(false);compactSearch();if(!navigator.geolocation){result('GPS indisponível','Este navegador não oferece acesso à localização. Use a busca de endereço.','',true);return}if(!window.isSecureContext){result('GPS precisa de conexão segura','Abra esta página por HTTPS para usar a localização. A busca de endereço continua disponível.','',true);return}const requestToken=++selectionToken;selected=null;markerLayer.removeAll();$('gps').disabled=true;result('Obtendo sua localização…','Autorize o acesso à localização no navegador.');navigator.geolocation.getCurrentPosition(pos=>{$('gps').disabled=false;if(requestToken!==selectionToken)return;checkNearby({point:new Point({longitude:pos.coords.longitude,latitude:pos.coords.latitude}),label:'Localização informada pelo dispositivo',accuracy:pos.coords.accuracy})},err=>{$('gps').disabled=false;if(requestToken!==selectionToken)return;result('Não foi possível usar o GPS',err.code===1?'O acesso à localização não foi autorizado. Você pode pesquisar o endereço.':err.code===3?'A localização demorou para responder. Tente novamente ou pesquise o endereço.':'Não foi possível obter sua posição. Tente novamente ou pesquise o endereço.','',true)},{enableHighAccuracy:true,timeout:15000,maximumAge:0})};
+$('addressForm').onsubmit=async e=>{e.preventDefault();setMapSelection(false);const input=$('address').value.trim();if(!input)return;const token=++searchToken;$('searchBtn').disabled=true;$('candidates').textContent='Buscando endereço em Itajaí…';const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),20000);try{const params=new URLSearchParams({f:'json',SingleLine:input+', Itajaí, Santa Catarina, Brasil',sourceCountry:'BRA',outFields:'City,Region,Match_addr,Addr_type',outSR:'4326',maxLocations:'6',searchExtent:'-48.95,-27.2,-48.55,-26.65',forStorage:'false'});const response=await fetch('https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?'+params,{signal:controller.signal});if(!response.ok)throw new Error('Geocodificador indisponível');const data=await response.json();if(data.error)throw new Error(data.error.message);if(token!==searchToken)return;const candidates=(data.candidates||[]).filter(c=>norm(c.attributes?.City)==='itajai'&&c.location&&['PointAddress','StreetAddress','StreetName','StreetInt'].includes(c.attributes?.Addr_type));$('candidates').replaceChildren();if(!candidates.length){$('candidates').textContent='Endereço não encontrado em Itajaí. Tente outro nome, inclua o número ou use "Selecionar local no mapa".';return}for(const c of candidates){
+  const enderecoSemCep=removerCepEndereco(c.address);
+  const b=document.createElement('button');
+  b.type='button';
+  b.textContent=enderecoSemCep;
+  b.onclick=()=>{
+    $('candidates').replaceChildren();
+    $('address').blur();
+    checkNearby({
+      point:new Point({longitude:c.location.x,latitude:c.location.y}),
+      label:enderecoSemCep+(c.attributes.Addr_type==='StreetName'?' (posição aproximada da rua)':'')
+    });
+  };
+  $('candidates').appendChild(b)
+}}catch(err){if(token===searchToken)$('candidates').textContent='Busca de endereços indisponível. Tente o GPS ou use "Selecionar local no mapa".';console.warn(err)}finally{clearTimeout(timeout);if(token===searchToken)$('searchBtn').disabled=false}};
+$('address').addEventListener('input',()=>{searchToken++;$('searchBtn').disabled=false;$('candidates').replaceChildren()});
+update();setInterval(()=>{if(!document.hidden)update()},REFRESH_MS);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastRefresh>=REFRESH_MS)update()});window.addEventListener('online',()=>update());
+});
+</script>
+</body></html>
+
+
