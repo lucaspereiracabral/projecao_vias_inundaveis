@@ -1,0 +1,4433 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+
+  <meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,viewport-fit=cover"
+  />
+
+  <meta name="theme-color" content="#032E53" />
+
+  <title>GeoItajaí | Editor de vias da Defesa Civil</title>
+
+  <link
+    rel="stylesheet"
+    href="https://js.arcgis.com/4.34/esri/themes/light/main.css"
+  />
+
+  <script src="https://js.arcgis.com/4.34/"></script>
+
+  <style>
+    :root{
+      --navy:#032E53;
+      --blue:#0866A1;
+
+      /* Via inundada */
+      --flood:#032E53;
+
+      /* Via sensível */
+      --sensitive:#2496D4;
+
+      --green:#17B26A;
+      --yellow:#FFC402;
+      --red:#D92D20;
+
+      --road:#8794A5;
+
+      --ink:#172033;
+      --muted:#667085;
+      --border:#D7DEE8;
+
+      --panel:rgba(255,255,255,.97);
+
+      --shadow:0 12px 30px rgba(3,46,83,.18);
+    }
+
+    *{
+      box-sizing:border-box;
+    }
+
+    html,
+    body,
+    #viewDiv{
+      width:100%;
+      height:100%;
+      margin:0;
+      overflow:hidden;
+      font-family:"Segoe UI",Arial,sans-serif;
+      color:var(--ink);
+    }
+
+    button,
+    input,
+    select{
+      font:inherit;
+    }
+
+    /* ==========================================================
+       CARTÕES
+       ========================================================== */
+
+    .card{
+      position:absolute;
+      z-index:10;
+
+      border:1px solid var(--border);
+      border-radius:12px;
+
+      background:var(--panel);
+
+      box-shadow:var(--shadow);
+
+      backdrop-filter:blur(6px);
+    }
+
+    /* ==========================================================
+       TÍTULO
+       ========================================================== */
+
+    #title{
+      top:12px;
+      left:58px;
+
+      width:min(
+        620px,
+        calc(100vw - 485px)
+      );
+
+      padding:11px 14px;
+    }
+
+    #title h1{
+      margin:0 0 3px;
+
+      color:var(--navy);
+
+      font-size:17px;
+    }
+
+    #title p{
+      margin:0;
+
+      color:var(--muted);
+
+      font-size:10px;
+      line-height:1.4;
+    }
+
+    /* ==========================================================
+       PAINEL LATERAL
+       ========================================================== */
+
+    #editor{
+      top:12px;
+      right:12px;
+
+      width:415px;
+
+      max-height:calc(100vh - 24px);
+
+      overflow:auto;
+
+      padding:13px;
+    }
+
+    h2{
+      margin:0;
+
+      color:var(--navy);
+
+      font-size:16px;
+    }
+
+    .help{
+      margin:4px 0 10px;
+
+      color:var(--muted);
+
+      font-size:10px;
+      line-height:1.5;
+    }
+
+    .section{
+      margin-top:11px;
+      padding-top:11px;
+
+      border-top:1px solid #E6EAF0;
+    }
+
+    .sectionTitle{
+      margin:0 0 7px;
+
+      color:var(--navy);
+
+      font-size:11px;
+      font-weight:800;
+    }
+
+    label{
+      display:block;
+
+      margin:0 0 4px;
+
+      color:#475467;
+
+      font-size:10px;
+      font-weight:700;
+    }
+
+    select,
+    input[type="search"]{
+      width:100%;
+
+      padding:8px 9px;
+
+      border:1px solid var(--border);
+      border-radius:8px;
+
+      background:#fff;
+
+      color:var(--ink);
+
+      font-size:11px;
+
+      outline:none;
+    }
+
+    select:focus,
+    input:focus{
+      border-color:var(--blue);
+
+      box-shadow:0 0 0 3px rgba(8,102,161,.1);
+    }
+
+    .row{
+      display:grid;
+
+      grid-template-columns:1fr auto;
+
+      gap:7px;
+    }
+
+    .two{
+      display:grid;
+
+      grid-template-columns:1fr 1fr;
+
+      gap:8px;
+    }
+
+    /* ==========================================================
+       BOTÕES
+       ========================================================== */
+
+    .btn{
+      width:100%;
+
+      padding:8px 10px;
+
+      border:1px solid var(--border);
+      border-radius:8px;
+
+      background:#fff;
+
+      color:var(--navy);
+
+      font-size:10px;
+      font-weight:750;
+
+      cursor:pointer;
+
+      transition:
+        background .15s,
+        border-color .15s,
+        opacity .15s;
+    }
+
+    .btn:hover{
+      background:#F3F7FA;
+    }
+
+    .btn.primary{
+      border-color:var(--navy);
+
+      background:var(--navy);
+
+      color:#fff;
+    }
+
+    .btn.primary:hover{
+      background:#021F38;
+    }
+
+    .btn.green{
+      border-color:#11995A;
+
+      background:var(--green);
+
+      color:#fff;
+    }
+
+    .btn.green:hover{
+      background:#109456;
+    }
+
+    .btn.blue{
+      border-color:var(--blue);
+
+      background:var(--blue);
+
+      color:#fff;
+    }
+
+    .btn.blue:hover{
+      background:#065781;
+    }
+
+    .btn.danger{
+      color:#A62218;
+    }
+
+    .btn.active{
+      border-color:var(--blue);
+
+      background:#EAF4FB;
+
+      color:var(--blue);
+    }
+
+    .btn:disabled{
+      cursor:not-allowed;
+
+      opacity:.45;
+    }
+
+    /* ==========================================================
+       AUTENTICAÇÃO
+       ========================================================== */
+
+    .auth{
+      display:flex;
+
+      align-items:center;
+      justify-content:space-between;
+
+      gap:8px;
+
+      padding:8px 9px;
+
+      border-radius:8px;
+
+      background:#F7F9FC;
+    }
+
+    .authStatus{
+      display:flex;
+
+      align-items:center;
+
+      gap:6px;
+
+      color:#475467;
+
+      font-size:9.5px;
+    }
+
+    .dot{
+      width:8px;
+      height:8px;
+
+      border-radius:50%;
+
+      background:#98A2B3;
+    }
+
+    .dot.ok{
+      background:var(--green);
+    }
+
+    #loginBtn{
+      width:auto;
+
+      padding:6px 9px;
+    }
+
+    /* ==========================================================
+       CAMADAS
+       ========================================================== */
+
+    .layerBox{
+      display:grid;
+
+      grid-template-columns:1fr;
+
+      gap:7px;
+    }
+
+    .checkRow{
+      display:flex;
+
+      align-items:center;
+
+      gap:7px;
+
+      margin:0;
+
+      padding:7px 8px;
+
+      border:1px solid #E6EAF0;
+      border-radius:8px;
+
+      background:#F8FAFC;
+
+      color:#475467;
+
+      font-size:10px;
+      font-weight:600;
+    }
+
+    .checkRow input{
+      width:15px;
+      height:15px;
+
+      margin:0;
+
+      accent-color:var(--blue);
+    }
+
+    .lineSample{
+      width:24px;
+      height:4px;
+
+      flex:0 0 auto;
+
+      border-radius:10px;
+    }
+
+    .lineRoad{
+      background:var(--road);
+    }
+
+    .lineSensitive{
+      background:var(--sensitive);
+    }
+
+    .lineFlooded{
+      background:var(--flood);
+    }
+
+    /* ==========================================================
+       LEGENDA
+       ========================================================== */
+
+    .legendBox{
+      display:grid;
+
+      gap:6px;
+
+      margin-top:8px;
+
+      padding:9px;
+
+      border:1px solid #E6EAF0;
+      border-radius:8px;
+
+      background:#FAFBFC;
+    }
+
+    .legendRow{
+      display:flex;
+
+      align-items:center;
+
+      gap:8px;
+
+      color:#475467;
+
+      font-size:9.5px;
+    }
+
+    /* ==========================================================
+       SELEÇÃO
+       ========================================================== */
+
+    .selectionHelp{
+      margin-top:8px;
+
+      padding:9px 10px;
+
+      border-left:4px solid var(--blue);
+      border-radius:6px;
+
+      background:#EFF7FC;
+
+      color:#31556D;
+
+      font-size:9.5px;
+      line-height:1.5;
+    }
+
+    .selectedBox{
+      display:grid;
+
+      grid-template-columns:1fr 1fr;
+
+      gap:7px;
+
+      margin-top:9px;
+    }
+
+    .metric{
+      padding:8px;
+
+      border:1px solid #E6EAF0;
+      border-radius:8px;
+
+      background:#F8FAFC;
+    }
+
+    .metric span{
+      display:block;
+
+      color:var(--muted);
+
+      font-size:8.5px;
+    }
+
+    .metric b{
+      display:block;
+
+      margin-top:2px;
+
+      color:var(--navy);
+
+      font-size:18px;
+    }
+
+    /* ==========================================================
+       EDIÇÃO
+       ========================================================== */
+
+    .editGrid{
+      display:grid;
+
+      grid-template-columns:1fr 1fr;
+
+      gap:8px;
+    }
+
+    .fieldBox{
+      padding:9px;
+
+      border:1px solid #E6EAF0;
+      border-radius:9px;
+
+      background:#FAFBFC;
+    }
+
+    .fieldBox strong{
+      display:block;
+
+      margin-bottom:6px;
+
+      color:var(--navy);
+
+      font-size:10px;
+    }
+
+    .dateNotice{
+      margin-top:7px;
+
+      padding:8px;
+
+      border-radius:7px;
+
+      background:#FFF9E8;
+
+      color:#725600;
+
+      font-size:9px;
+      line-height:1.45;
+    }
+
+    .changePreview{
+      margin-top:8px;
+
+      padding:9px;
+
+      border-radius:8px;
+
+      background:#F8FAFC;
+
+      color:#475467;
+
+      font-size:9.5px;
+      line-height:1.5;
+    }
+
+    /* ==========================================================
+       EXPORTAÇÃO
+       ========================================================== */
+
+    .exportBox{
+      padding:10px;
+
+      border:1px solid #DCE8E2;
+      border-radius:9px;
+
+      background:#F2FBF6;
+    }
+
+    .exportBox p{
+      margin:0 0 8px;
+
+      color:#3E6250;
+
+      font-size:9.5px;
+      line-height:1.45;
+    }
+
+    #exportCount{
+      display:block;
+
+      margin-bottom:8px;
+
+      color:var(--navy);
+
+      font-size:10px;
+      font-weight:750;
+    }
+
+    .exportReadyBox{
+      margin-top:10px;
+      border-top:1px solid #C7DCCF;
+      padding-top:10px;
+    }
+    .exportReadyItem{
+      margin-top:6px;
+      padding:8px;
+      border:1px solid #B7D7C8;
+      border-radius:8px;
+      background:#FFFFFF;
+    }
+    .exportReadyItem span{
+      display:block;
+      color:#3E6250;
+      font-size:10px;
+      font-weight:650;
+      margin-bottom:6px;
+    }
+    .exportDownloadLink{
+      display:block;
+      padding:9px 10px;
+      border-radius:7px;
+      background:#0866A1;
+      color:#FFFFFF;
+      font-size:11px;
+      font-weight:800;
+      text-align:center;
+      text-decoration:none;
+    }
+    .exportDownloadLink:hover,
+    .exportDownloadLink:focus-visible{
+      background:#064D7B;
+      color:#FFFFFF;
+      text-decoration:underline;
+    }
+    .exportReadyHelp{
+      margin:8px 0 0 !important;
+      color:#3E6250;
+      font-size:9.5px;
+    }
+
+    /* ==========================================================
+       STATUS
+       ========================================================== */
+
+    #status{
+      position:absolute;
+
+      z-index:30;
+
+      top:92px;
+      left:58px;
+
+      display:none;
+
+      max-width:600px;
+
+      padding:9px 11px;
+
+      border-radius:8px;
+
+      background:#fff;
+
+      box-shadow:0 5px 18px rgba(0,0,0,.16);
+
+      font-size:11px;
+      line-height:1.4;
+    }
+
+    /* ==========================================================
+       LOADING
+       ========================================================== */
+
+    #loading{
+      position:fixed;
+
+      z-index:100;
+
+      inset:0;
+
+      display:grid;
+      place-items:center;
+
+      background:rgba(255,255,255,.9);
+
+      color:var(--navy);
+
+      font-size:14px;
+      font-weight:800;
+    }
+
+    /* ==========================================================
+       PROGRESSO
+       ========================================================== */
+
+    .progress{
+      height:6px;
+
+      margin-top:9px;
+
+      overflow:hidden;
+
+      border-radius:99px;
+
+      background:#E6EAF0;
+    }
+
+    .progress > div{
+      height:100%;
+
+      width:0;
+
+      background:var(--green);
+
+      transition:width .2s;
+    }
+
+    /* ==========================================================
+       MODAL
+       ========================================================== */
+
+    .hidden{
+      display:none !important;
+    }
+
+    .confirmOverlay{
+      position:fixed;
+
+      z-index:200;
+
+      inset:0;
+
+      display:grid;
+      place-items:center;
+
+      padding:18px;
+
+      background:rgba(3,26,47,.6);
+    }
+
+    .confirmCard{
+      width:min(490px,100%);
+
+      padding:18px;
+
+      border-radius:14px;
+
+      background:#fff;
+
+      box-shadow:0 24px 60px rgba(0,0,0,.3);
+    }
+
+    .confirmCard h3{
+      margin:0 0 8px;
+
+      color:var(--navy);
+
+      font-size:18px;
+    }
+
+    .confirmCard p{
+      margin:0;
+
+      color:#475467;
+
+      font-size:12px;
+      line-height:1.55;
+    }
+
+    .confirmActions{
+      display:grid;
+
+      grid-template-columns:1fr 1fr;
+
+      gap:8px;
+
+      margin-top:16px;
+    }
+
+    .confirmActions .btn{
+      padding:10px;
+    }
+
+    /* ==========================================================
+       BARRA DE REFERÊNCIA
+       ========================================================== */
+
+    #referenceControl{
+      left:12px;
+      bottom:18px;
+
+      width:min(
+        760px,
+        calc(100vw - 450px)
+      );
+
+      padding:12px 14px;
+    }
+
+    .referenceGrid{
+      display:grid;
+
+      grid-template-columns:
+        160px
+        1fr
+        145px;
+
+      align-items:center;
+
+      gap:14px;
+    }
+
+    .smallLabel{
+      color:var(--muted);
+
+      font-size:8.5px;
+      font-weight:700;
+
+      text-transform:uppercase;
+    }
+
+    #referenceLevel{
+      margin-top:2px;
+
+      color:var(--sensitive);
+
+      font-size:22px;
+      font-weight:800;
+    }
+
+    #referenceMeters{
+      color:var(--muted);
+
+      font-size:10px;
+    }
+
+    #referenceSlider{
+      width:100%;
+
+      accent-color:var(--sensitive);
+    }
+
+    .segmented{
+      display:grid;
+
+      grid-template-columns:1fr 1fr;
+
+      margin-top:7px;
+
+      padding:2px;
+
+      border:1px solid var(--border);
+      border-radius:8px;
+
+      background:#F5F7FA;
+    }
+
+    .mode{
+      padding:6px;
+
+      border:0;
+      border-radius:6px;
+
+      background:transparent;
+
+      color:#475467;
+
+      font-size:9.5px;
+      font-weight:700;
+
+      cursor:pointer;
+    }
+
+    .mode.active{
+      background:#fff;
+
+      color:var(--navy);
+
+      box-shadow:0 1px 4px rgba(0,0,0,.09);
+    }
+
+    #referenceVisibleCount{
+      margin-top:3px;
+
+      color:var(--navy);
+
+      font-size:18px;
+      font-weight:800;
+    }
+
+    /* ==========================================================
+       MOBILE
+       ========================================================== */
+
+    @media(max-width:800px){
+
+      #title{
+        top:8px;
+        left:52px;
+
+        width:calc(100vw - 60px);
+      }
+
+      #title h1{
+        font-size:14px;
+      }
+
+      #title p{
+        font-size:9px;
+      }
+
+      #editor{
+        top:82px;
+        right:8px;
+        bottom:8px;
+
+        width:calc(100vw - 16px);
+
+        max-height:none;
+      }
+
+      #referenceControl{
+        display:none;
+      }
+
+      #status{
+        top:82px;
+        left:8px;
+
+        max-width:calc(100vw - 16px);
+      }
+
+      .editGrid{
+        grid-template-columns:1fr;
+      }
+
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <!-- ==========================================================
+       MAPA
+       ========================================================== -->
+
+  <div id="viewDiv"></div>
+
+
+  <!-- ==========================================================
+       LOADING
+       ========================================================== -->
+
+  <div id="loading">
+    Conectando ao GeoItajaí...
+  </div>
+
+
+  <!-- ==========================================================
+       TÍTULO
+       ========================================================== -->
+
+  <section id="title" class="card">
+
+    <h1>
+      GeoItajaí | Editor de vias da Defesa Civil
+    </h1>
+
+    <p>
+      Classificação de vias sensíveis e registro operacional
+      de vias alagadas ou inundadas.
+    </p>
+
+  </section>
+
+
+  <!-- ==========================================================
+       STATUS
+       ========================================================== -->
+
+  <div id="status" role="status"></div>
+
+
+  <!-- ==========================================================
+       PAINEL LATERAL
+       ========================================================== -->
+
+  <aside id="editor" class="card">
+
+    <h2>
+      Edição do sistema viário
+    </h2>
+
+    <p class="help">
+      Edite o sistema viário completo e utilize a camada histórica
+      de vias sensíveis apenas como referência para análise.
+    </p>
+
+
+    <!-- AUTENTICAÇÃO -->
+
+    <div class="auth">
+
+      <div class="authStatus">
+
+        <span
+          id="authDot"
+          class="dot"
+        ></span>
+
+        <span id="authText">
+          Verificando acesso...
+        </span>
+
+      </div>
+
+      <button
+        id="loginBtn"
+        class="btn"
+        type="button"
+      >
+        Entrar
+      </button>
+
+    </div>
+
+
+    <!-- CAMADAS -->
+
+    <div class="section">
+
+      <div class="sectionTitle">
+        Camadas do mapa
+      </div>
+
+      <div class="layerBox">
+
+        <label class="checkRow">
+
+          <input
+            id="showRoads"
+            type="checkbox"
+            checked
+          />
+
+          <span class="lineSample lineRoad"></span>
+
+          Sistema viário completo
+
+        </label>
+
+
+        <label class="checkRow">
+
+          <input
+            id="showReference"
+            type="checkbox"
+            checked
+          />
+
+          <span class="lineSample lineSensitive"></span>
+
+          Vias sensíveis de referência
+
+        </label>
+
+      </div>
+
+
+      <div class="legendBox">
+
+        <div class="legendRow">
+
+          <span class="lineSample lineFlooded"></span>
+
+          Via inundada
+
+        </div>
+
+
+        <div class="legendRow">
+
+          <span class="lineSample lineSensitive"></span>
+
+          Via sensível à inundação
+
+        </div>
+
+
+        <div class="legendRow">
+
+          <span class="lineSample lineRoad"></span>
+
+          Demais vias
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- FILTRO -->
+
+    <div class="section">
+
+      <label for="displayFilter">
+        Visualizar no sistema viário
+      </label>
+
+      <select id="displayFilter">
+
+        <option value="all">
+          Todas as vias
+        </option>
+
+        <option value="sensitive">
+          Somente vias sensíveis
+        </option>
+
+        <option value="flooded">
+          Somente vias alagadas/inundadas
+        </option>
+
+        <option value="classified">
+          Somente vias classificadas
+        </option>
+
+      </select>
+
+    </div>
+
+
+    <!-- PESQUISA -->
+
+    <div class="section">
+
+      <label for="roadSearch">
+        Localizar uma via
+      </label>
+
+      <div class="row">
+
+        <input
+          id="roadSearch"
+          type="search"
+          placeholder="Ex.: Rua Brusque"
+        />
+
+        <button
+          id="searchBtn"
+          class="btn"
+          type="button"
+        >
+          Localizar
+        </button>
+
+      </div>
+
+    </div>
+
+
+    <!-- SELEÇÃO -->
+
+    <div class="section">
+      <div class="sectionTitle">Selecionar trechos</div>
+
+      <div class="two">
+        <button id="clickBtn" class="btn primary active" type="button" disabled>
+          Selecionar por clique
+        </button>
+        <button id="drawBtn" class="btn" type="button" disabled>
+          Desenhar área livre
+        </button>
+      </div>
+      <button id="clearBtn" class="btn danger" style="margin-top:8px" type="button" disabled>
+        Limpar seleção
+      </button>
+
+      <div class="selectionHelp">
+        <b>Seleção por clique:</b> clique em um trecho para selecioná-lo.
+        Segure <b>Shift</b> e clique em outros trechos para acrescentá-los.
+        <b>Shift + clique</b> em um trecho já selecionado o remove da seleção.
+        Um clique simples substitui a seleção anterior.
+        <br><br>
+        <b>Desenho à mão livre:</b> contorne a região com o mouse pressionado.
+        O resultado pode ser alterado posteriormente com Shift + clique.
+        <br><br>
+        A edição atua <b>somente sobre o sistema viário completo</b>.
+        A camada de referência não é modificada.
+      </div>
+
+      <div class="selectedBox">
+        <div class="metric">
+          <span>Trechos selecionados</span>
+          <b id="selectedCount">0</b>
+        </div>
+        <div class="metric">
+          <span>Extensão selecionada</span>
+          <b id="selectedLength">0,00 km</b>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- EDIÇÃO -->
+
+    <div class="section">
+
+      <div class="sectionTitle">
+        Alterações
+      </div>
+
+
+      <div class="editGrid">
+
+        <div class="fieldBox">
+
+          <strong>
+            Via sensível
+          </strong>
+
+          <label for="sensitiveValue">
+            vias_sensiveis
+          </label>
+
+          <select id="sensitiveValue">
+
+            <option value="keep">
+              Não alterar
+            </option>
+
+            <option value="sim">
+              sim
+            </option>
+
+            <option value="nao">
+              não
+            </option>
+
+          </select>
+
+        </div>
+
+
+        <div class="fieldBox">
+
+          <strong>
+            Alagada / inundada
+          </strong>
+
+          <label for="floodedValue">
+            vias_alagadas_inundadas
+          </label>
+
+          <select id="floodedValue">
+
+            <option value="keep">
+              Não alterar
+            </option>
+
+            <option value="sim">
+              sim
+            </option>
+
+            <option value="nao">
+              não
+            </option>
+
+          </select>
+
+        </div>
+
+      </div>
+
+
+      <div class="dateNotice">
+
+        Ao definir
+        <b>vias_alagadas_inundadas = sim</b>,
+        o campo <b>data_edicao</b> receberá automaticamente
+        a data e a hora da operação.
+
+      </div>
+
+
+      <div
+        id="changePreview"
+        class="changePreview"
+      >
+        Nenhum trecho selecionado.
+      </div>
+
+
+      <button
+        id="applyBtn"
+        class="btn green"
+        type="button"
+        disabled
+      >
+        Aplicar e salvar edição
+      </button>
+
+
+      <div
+        id="progress"
+        class="progress hidden"
+      >
+        <div></div>
+      </div>
+
+    </div>
+
+
+    <!-- EXPORTAÇÃO -->
+    <div class="section">
+      <div class="sectionTitle">Exportação operacional · GeoJSON</div>
+      <div class="exportBox">
+        <p>
+          Exporte separadamente <b>todas as vias inundadas</b> ou
+          <b>todas as vias sensíveis</b> registradas no sistema viário editável.
+          Os arquivos incluem geometria em WGS84 (EPSG:4326), atributos
+          e data de edição. A exportação não altera os registros.
+        </p>
+        <span id="exportCount">Vias inundadas: ...</span>
+        <span id="exportSensitiveCount" style="display:block;margin-bottom:8px;color:var(--navy);font-size:10px;font-weight:750;">
+          Vias sensíveis: ...
+        </span>
+        <button id="exportBtn" class="btn blue" type="button" disabled>
+          Exportar vias inundadas · GeoJSON
+        </button>
+        <button id="exportSensitiveBtn" class="btn" style="margin-top:7px" type="button" disabled>
+          Exportar vias sensíveis · GeoJSON
+        </button>
+        <div id="exportReadyBox" class="exportReadyBox hidden" aria-live="polite">
+          <div id="exportFloodedReadyBox" class="exportReadyItem hidden">
+            <span id="exportFloodedFileInfo">Vias inundadas prontas.</span>
+            <a id="downloadFloodedReady" class="exportDownloadLink" href="#" download>
+              Baixar vias inundadas · GeoJSON
+            </a>
+          </div>
+          <div id="exportSensitiveReadyBox" class="exportReadyItem hidden">
+            <span id="exportSensitiveFileInfo">Vias sensíveis prontas.</span>
+            <a id="downloadSensitiveReady" class="exportDownloadLink" href="#" download>
+              Baixar vias sensíveis · GeoJSON
+            </a>
+          </div>
+          <p class="exportReadyHelp">
+            Se o navegador não iniciar o download automaticamente, use o link azul acima.
+            Ao abrir este editor dentro de outro sistema, o painel incorporado precisa permitir downloads.
+          </p>
+        </div>
+      </div>
+    </div>
+
+  </aside>
+
+
+  <!-- ==========================================================
+       CONTROLE DA CAMADA DE REFERÊNCIA
+       ========================================================== -->
+
+  <section
+    id="referenceControl"
+    class="card"
+  >
+
+    <div class="referenceGrid">
+
+
+      <div>
+
+        <div class="smallLabel">
+          Vias sensíveis de referência
+        </div>
+
+        <div id="referenceLevel">
+          400 cm
+        </div>
+
+        <div id="referenceMeters">
+          4,00 m
+        </div>
+
+      </div>
+
+
+      <div>
+
+        <input
+          id="referenceSlider"
+          type="range"
+          min="1"
+          max="40"
+          step="1"
+          value="40"
+        />
+
+
+        <div class="segmented">
+
+          <button
+            id="referenceAccBtn"
+            class="mode active"
+            type="button"
+          >
+            Acumulado até a cota
+          </button>
+
+          <button
+            id="referenceExactBtn"
+            class="mode"
+            type="button"
+          >
+            Somente esta cota
+          </button>
+
+        </div>
+
+      </div>
+
+
+      <div>
+
+        <div class="smallLabel">
+          Trechos de referência
+        </div>
+
+        <div id="referenceVisibleCount">
+          ...
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- ==========================================================
+       MODAL
+       ========================================================== -->
+
+  <div
+    id="confirmOverlay"
+    class="confirmOverlay hidden"
+  >
+
+    <div class="confirmCard">
+
+      <h3>
+        Confirmar edição em lote
+      </h3>
+
+      <p id="confirmText"></p>
+
+      <div class="confirmActions">
+
+        <button
+          id="cancelEditBtn"
+          class="btn"
+          type="button"
+        >
+          Cancelar
+        </button>
+
+        <button
+          id="confirmEditBtn"
+          class="btn green"
+          type="button"
+        >
+          Confirmar e salvar
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- ==========================================================
+       JAVASCRIPT
+       ========================================================== -->
+
+  <script>
+
+    /* ==========================================================
+       ENDEREÇOS
+       ========================================================== */
+
+    const PORTAL_URL =
+      "https://arcgis.itajai.sc.gov.br/portal";
+
+
+    /*
+    CAMADA EDITÁVEL CORRETA
+
+    Não utilizar /query no FeatureLayer.
+    */
+
+    const EDITABLE_ROADS_URL =
+      "https://arcgis.itajai.sc.gov.br/server/rest/services/Hosted/vias_geo_defesa_civil_2026/FeatureServer/0";
+
+
+    /*
+    CAMADA ANTIGA
+
+    SOMENTE REFERÊNCIA VISUAL.
+    */
+
+    const REFERENCE_URL =
+      "https://arcgis.itajai.sc.gov.br/server/rest/services/Hosted/vias_atingidas_nivel_inundacao/FeatureServer/0";
+
+
+    /* ==========================================================
+       MÓDULOS
+       ========================================================== */
+
+    require([
+
+      "esri/config",
+      "esri/Map",
+      "esri/views/MapView",
+      "esri/layers/FeatureLayer",
+      "esri/layers/GraphicsLayer",
+      "esri/widgets/Sketch/SketchViewModel",
+      "esri/widgets/Home",
+      "esri/Graphic",
+      "esri/geometry/geometryEngine",
+      "esri/request",
+      "esri/identity/IdentityManager"
+
+    ], (
+
+      esriConfig,
+      ArcGISMap,
+      MapView,
+      FeatureLayer,
+      GraphicsLayer,
+      SketchViewModel,
+      Home,
+      Graphic,
+      geometryEngine,
+      esriRequest,
+      esriId
+
+    ) => {
+
+
+      /* ========================================================
+         PORTAL
+         ======================================================== */
+
+      esriConfig.portalUrl =
+        PORTAL_URL;
+
+
+      /* ========================================================
+         MAPA
+         ======================================================== */
+
+      const map =
+        new ArcGISMap({
+
+          basemap:"osm"
+
+        });
+
+
+      const drawingLayer =
+        new GraphicsLayer({
+
+          title:"Área de seleção"
+
+        });
+
+
+      /* ========================================================
+         SISTEMA VIÁRIO EDITÁVEL
+         ======================================================== */
+
+      const roads =
+        new FeatureLayer({
+
+          url:
+            EDITABLE_ROADS_URL,
+
+          title:
+            "Sistema viário - Defesa Civil",
+
+          outFields:[
+            "*"
+          ],
+
+          popupEnabled:
+            false,
+
+
+          /*
+          ======================================================
+          SIMBOLOGIA
+
+          PRIORIDADE:
+
+          1. ALAGADA
+          2. SENSÍVEL
+          3. NORMAL
+          ======================================================
+          */
+
+          renderer:{
+
+            type:
+              "unique-value",
+
+
+            valueExpression:`
+
+              var alagada = $feature.vias_alagadas_inundadas;
+
+              var sensivel = $feature.vias_sensiveis;
+
+
+              if (
+                alagada == "1" ||
+                Lower(Text(alagada)) == "sim"
+              ) {
+
+                return "alagada";
+
+              }
+
+
+              if (
+                sensivel == "1" ||
+                Lower(Text(sensivel)) == "sim"
+              ) {
+
+                return "sensivel";
+
+              }
+
+
+              return "normal";
+
+            `,
+
+
+            uniqueValueInfos:[
+
+
+              /* ALAGADA */
+
+              {
+
+                value:"alagada",
+
+                label:"Via inundada",
+
+                symbol:{
+
+                  type:"simple-line",
+
+                  color:[
+                    3,
+                    46,
+                    83,
+                    1
+                  ],
+
+                  width:4
+
+                }
+
+              },
+
+
+              /* SENSÍVEL */
+
+              {
+
+                value:"sensivel",
+
+                label:"Via sensível à inundação",
+
+                symbol:{
+
+                  type:"simple-line",
+
+                  color:[
+                    36,
+                    150,
+                    212,
+                    .95
+                  ],
+
+                  width:3.2
+
+                }
+
+              },
+
+
+              /* NORMAL */
+
+              {
+
+                value:"normal",
+
+                label:"Demais vias",
+
+                symbol:{
+
+                  type:"simple-line",
+
+                  color:[
+                    125,
+                    140,
+                    158,
+                    .55
+                  ],
+
+                  width:1.2
+
+                }
+
+              }
+
+            ],
+
+
+            defaultSymbol:{
+
+              type:"simple-line",
+
+              color:[
+                125,
+                140,
+                158,
+                .55
+              ],
+
+              width:1.2
+
+            }
+
+          }
+
+        });
+
+
+      /* ========================================================
+         CAMADA DE REFERÊNCIA
+         ======================================================== */
+
+      const reference =
+        new FeatureLayer({
+
+          url:
+            REFERENCE_URL,
+
+          title:
+            "Vias sensíveis de referência",
+
+          outFields:[
+            "*"
+          ],
+
+          popupEnabled:
+            false,
+
+
+          renderer:{
+
+            type:"simple",
+
+            symbol:{
+
+              type:"simple-line",
+
+              /*
+              Azul claro.
+              */
+
+              color:[
+                36,
+                150,
+                212,
+                .78
+              ],
+
+              width:2.4,
+
+              style:"dash"
+
+            }
+
+          }
+
+        });
+
+
+      /*
+      Ordem:
+
+      sistema viário
+      referência
+      seleção
+      */
+
+      map.addMany([
+
+        roads,
+        reference,
+        drawingLayer
+
+      ]);
+
+
+      /* ========================================================
+         VIEW
+         ======================================================== */
+
+      const view =
+        new MapView({
+
+          container:"viewDiv",
+
+          map:map,
+
+          center:[
+            -48.67,
+            -26.91
+          ],
+
+          zoom:12,
+
+          constraints:{
+
+            snapToZoom:false
+
+          }
+
+        });
+
+
+      view.ui.add(
+
+        new Home({
+
+          view:view
+
+        }),
+
+        "top-left"
+
+      );
+
+
+      /* ========================================================
+         DESENHO
+         ======================================================== */
+
+      const sketch =
+        new SketchViewModel({
+
+          view:view,
+
+          layer:drawingLayer,
+
+          updateOnGraphicClick:false,
+
+          polygonSymbol:{
+
+            type:"simple-fill",
+
+            color:[
+              8,
+              102,
+              161,
+              .12
+            ],
+
+            outline:{
+
+              color:[
+                8,
+                102,
+                161,
+                1
+              ],
+
+              width:2
+
+            }
+
+          }
+
+        });
+
+
+      /* ========================================================
+         DOM
+         ======================================================== */
+
+      const $ =
+        id =>
+          document.getElementById(id);
+
+
+      /* ========================================================
+         VARIÁVEIS
+         ======================================================== */
+
+      let roadsLayerView =
+        null;
+
+
+      let referenceLayerView =
+        null;
+
+
+      let selectedIds = [];
+      let highlight = null;
+      let selectionMode = "click";
+      let selectionVersion = 0;
+      let lengthTimer = null;
+      // Mapa nativo do JavaScript para armazenar extensões por OBJECTID.
+      const lengthCache = new Map();
+      let shiftHeld = false;
+      let selectionEpoch = 0;
+      let clickSelectionQueue = Promise.resolve();
+      let suppressClickUntil = 0;
+
+
+      let busy =
+        false;
+
+
+      /*
+      Controle da referência.
+      */
+
+      let referenceMode =
+        "acc";
+
+
+      /*
+      Domínios.
+      */
+
+      let sensitiveYesCode =
+        "1";
+
+
+      let sensitiveNoCode =
+        "2";
+
+
+      let floodedYesCode =
+        "1";
+
+
+      let floodedNoCode =
+        "2";
+
+
+      /* ========================================================
+         FUNÇÕES AUXILIARES
+         ======================================================== */
+
+      function sqlValue(
+        value
+      ){
+
+        if(
+          typeof value ===
+          "number"
+        ){
+
+          return String(value);
+
+        }
+
+
+        return (
+
+          "'" +
+
+          String(value)
+            .replaceAll(
+              "'",
+              "''"
+            ) +
+
+          "'"
+
+        );
+
+      }
+
+
+      function message(
+        text,
+        error=false,
+        sticky=false
+      ){
+
+        $("status")
+          .textContent =
+          text;
+
+
+        $("status")
+          .style
+          .color =
+          error
+            ? "#9F1C14"
+            : "#315B49";
+
+
+        $("status")
+          .style
+          .display =
+          "block";
+
+
+        clearTimeout(
+          message.t
+        );
+
+
+        if(
+          !sticky
+        ){
+
+          message.t =
+            setTimeout(
+              () => {
+
+                $("status")
+                  .style
+                  .display =
+                  "none";
+
+              },
+              5000
+            );
+
+        }
+
+      }
+
+
+      /* ========================================================
+         DOMÍNIOS
+         ======================================================== */
+
+      function getDomainCodes(
+        fieldName
+      ){
+
+        const field =
+          roads.fields.find(
+            field =>
+              field.name
+                .toLowerCase() ===
+              fieldName
+                .toLowerCase()
+          );
+
+
+        if(
+          !field ||
+          !field.domain ||
+          !field.domain.codedValues
+        ){
+
+          return {
+
+            yes:"1",
+            no:"2"
+
+          };
+
+        }
+
+
+        const values =
+          field.domain.codedValues;
+
+
+        const yes =
+          values.find(
+            value =>
+              String(value.name)
+                .trim()
+                .toLowerCase() ===
+              "sim"
+          );
+
+
+        const no =
+          values.find(
+            value =>
+
+              [
+                "nao",
+                "não"
+              ]
+                .includes(
+
+                  String(value.name)
+                    .trim()
+                    .toLowerCase()
+
+                )
+          );
+
+
+        return {
+
+          yes:
+            yes
+              ? yes.code
+              : "1",
+
+          no:
+            no
+              ? no.code
+              : "2"
+
+        };
+
+      }
+
+
+      function configureDomains(){
+
+        const sensitive =
+          getDomainCodes(
+            "vias_sensiveis"
+          );
+
+
+        sensitiveYesCode =
+          sensitive.yes;
+
+
+        sensitiveNoCode =
+          sensitive.no;
+
+
+        const flooded =
+          getDomainCodes(
+            "vias_alagadas_inundadas"
+          );
+
+
+        floodedYesCode =
+          flooded.yes;
+
+
+        floodedNoCode =
+          flooded.no;
+
+
+        console.log(
+          "Domínios carregados:",
+          {
+
+            vias_sensiveis:{
+              sim:sensitiveYesCode,
+              nao:sensitiveNoCode
+            },
+
+            vias_alagadas_inundadas:{
+              sim:floodedYesCode,
+              nao:floodedNoCode
+            }
+
+          }
+        );
+
+      }
+
+
+      /* ========================================================
+         AUTENTICAÇÃO
+         ======================================================== */
+
+      function setAuth(
+        ok,
+        text
+      ){
+
+        $("authDot")
+          .classList
+          .toggle(
+            "ok",
+            ok
+          );
+
+
+        $("authText")
+          .textContent =
+          text;
+
+
+        $("loginBtn")
+          .textContent =
+          ok
+            ? "Reconectar"
+            : "Entrar";
+
+
+        $("drawBtn").disabled = !ok || busy;
+        $("clickBtn").disabled = !ok || busy;
+        $("exportBtn").disabled = !ok || busy;
+        $("exportSensitiveBtn").disabled = !ok || busy;
+
+      }
+
+
+      async function loadProtectedResources(){
+
+        await roads.load();
+
+
+        configureDomains();
+
+
+        /*
+        A camada de referência não precisa
+        ser editável.
+        */
+
+        try{
+
+          await reference.load();
+
+        }
+        catch(error){
+
+          console.warn(
+            "Erro ao carregar referência:",
+            error
+          );
+
+        }
+
+
+        if(
+          !roadsLayerView
+        ){
+
+          roadsLayerView =
+            await view.whenLayerView(
+              roads
+            );
+
+        }
+
+
+        if(
+          !referenceLayerView
+        ){
+
+          try{
+
+            referenceLayerView =
+              await view.whenLayerView(
+                reference
+              );
+
+          }
+          catch(error){
+
+            console.warn(
+              "LayerView de referência indisponível.",
+              error
+            );
+
+          }
+
+        }
+
+
+        setAuth(
+          true,
+          "Acesso autorizado"
+        );
+
+
+        $("loading")
+          .style
+          .display =
+          "none";
+
+
+        await applyDisplayFilter();
+
+
+        await updateReferenceFilter();
+
+
+        await refreshCounts();
+
+      }
+
+
+      async function signIn(){
+
+        try{
+
+          setAuth(
+            false,
+            "Abrindo autenticação..."
+          );
+
+
+          $("loading")
+            .style
+            .display =
+            "grid";
+
+
+          /*
+          Mantido o padrão de autenticação
+          do projeto original.
+          */
+
+          await esriId.getCredential(
+
+            `${PORTAL_URL}/sharing`
+
+          );
+
+
+          await loadProtectedResources();
+
+
+          message(
+            "Acesso autorizado. O editor está disponível."
+          );
+
+        }
+        catch(error){
+
+          console.error(
+            "Erro de autenticação:",
+            error
+          );
+
+
+          $("loading")
+            .style
+            .display =
+            "none";
+
+
+          setAuth(
+            false,
+            "Login necessário"
+          );
+
+
+          message(
+            "Não foi possível autenticar no Portal GeoItajaí.",
+            true,
+            true
+          );
+
+        }
+
+      }
+
+
+      async function checkAuth(){
+
+        try{
+
+          await esriId.checkSignInStatus(
+
+            `${PORTAL_URL}/sharing`
+
+          );
+
+
+          await loadProtectedResources();
+
+        }
+        catch(error){
+
+          $("loading")
+            .style
+            .display =
+            "none";
+
+
+          setAuth(
+            false,
+            "Login necessário"
+          );
+
+
+          await signIn();
+
+        }
+
+      }
+
+
+      /* ========================================================
+         VISIBILIDADE
+         ======================================================== */
+
+      function updateLayerVisibility(){
+
+        roads.visible =
+          $("showRoads")
+            .checked;
+
+
+        reference.visible =
+          $("showReference")
+            .checked;
+
+
+        /*
+        Se a camada de referência for desligada,
+        a barra permanece visível, mas não interfere.
+        */
+
+      }
+
+
+      /* ========================================================
+         FILTRO DO SISTEMA VIÁRIO
+         ======================================================== */
+
+      function getRoadDisplayWhere(){
+
+        const value =
+          $("displayFilter")
+            .value;
+
+
+        if(
+          value ===
+          "sensitive"
+        ){
+
+          return (
+
+            `vias_sensiveis = ${sqlValue(
+              sensitiveYesCode
+            )}`
+
+          );
+
+        }
+
+
+        if(
+          value ===
+          "flooded"
+        ){
+
+          return (
+
+            `vias_alagadas_inundadas = ${sqlValue(
+              floodedYesCode
+            )}`
+
+          );
+
+        }
+
+
+        if(
+          value ===
+          "classified"
+        ){
+
+          return (
+
+            "(" +
+
+            `vias_sensiveis = ${sqlValue(
+              sensitiveYesCode
+            )}` +
+
+            " OR " +
+
+            `vias_alagadas_inundadas = ${sqlValue(
+              floodedYesCode
+            )}` +
+
+            ")"
+
+          );
+
+        }
+
+
+        return "1=1";
+
+      }
+
+
+      async function applyDisplayFilter(){
+
+        if(
+          roadsLayerView
+        ){
+
+          roadsLayerView.filter = {
+
+            where:
+              getRoadDisplayWhere()
+
+          };
+
+        }
+
+
+        clearSelection();
+
+      }
+
+
+      /* ========================================================
+         BARRA DA CAMADA DE REFERÊNCIA
+         ======================================================== */
+
+      function getReferenceLevel(){
+
+        return (
+
+          Number(
+            $("referenceSlider")
+              .value
+          ) *
+
+          10
+
+        );
+
+      }
+
+
+      function getReferenceWhere(){
+
+        const level =
+          getReferenceLevel();
+
+
+        /*
+        A camada antiga possui
+        cota_via_publico.
+        */
+
+        if(
+          referenceMode ===
+          "exact"
+        ){
+
+          return (
+
+            `cota_via_publico = ${level}`
+
+          );
+
+        }
+
+
+        return (
+
+          `cota_via_publico <= ${level}`
+
+        );
+
+      }
+
+
+      async function updateReferenceFilter(){
+
+        const level =
+          getReferenceLevel();
+
+
+        $("referenceLevel")
+          .textContent =
+          `${level} cm`;
+
+
+        $("referenceMeters")
+          .textContent =
+          `${(level / 100).toLocaleString(
+            "pt-BR",
+            {
+              minimumFractionDigits:2,
+              maximumFractionDigits:2
+            }
+          )} m`;
+
+
+        if(
+          referenceLayerView
+        ){
+
+          referenceLayerView.filter = {
+
+            where:
+              getReferenceWhere()
+
+          };
+
+        }
+
+
+        /*
+        Contagem vem diretamente do serviço,
+        usando o mesmo filtro.
+        */
+
+        try{
+
+          const query =
+            reference.createQuery();
+
+
+          query.where =
+            getReferenceWhere();
+
+
+          query.returnGeometry =
+            false;
+
+
+          const count =
+            await reference.queryFeatureCount(
+              query
+            );
+
+
+          $("referenceVisibleCount")
+            .textContent =
+            count.toLocaleString(
+              "pt-BR"
+            );
+
+        }
+        catch(error){
+
+          console.warn(
+            "Erro na contagem da referência:",
+            error
+          );
+
+
+          $("referenceVisibleCount")
+            .textContent =
+            "--";
+
+        }
+
+      }
+
+
+      /* ========================================================
+         CONTADORES
+         ======================================================== */
+      async function refreshCounts(){
+        const filters = [
+          ["exportCount", "Vias inundadas", "vias_alagadas_inundadas", floodedYesCode],
+          ["exportSensitiveCount", "Vias sensíveis", "vias_sensiveis", sensitiveYesCode]
+        ];
+        await Promise.all(filters.map(async ([elementId, label, field, yesCode]) => {
+          try {
+            const query = roads.createQuery();
+            query.where = `${field} = ${sqlValue(yesCode)}`;
+            query.returnGeometry = false;
+            const count = await roads.queryFeatureCount(query);
+            $(elementId).textContent = `${label}: ${count.toLocaleString("pt-BR")}`;
+          } catch(error){
+            console.warn(`Erro na contagem (${label})`, error);
+            $(elementId).textContent = `${label}: indisponível`;
+          }
+        }));
+      }
+
+
+      /* ========================================================
+         SELEÇÃO (CLIQUE, SHIFT + CLIQUE E DESENHO LIVRE)
+         ======================================================== */
+
+      function updateSelectionMode(){
+        $("clickBtn").classList.toggle("active", selectionMode === "click");
+        $("drawBtn").classList.toggle("active", selectionMode === "draw");
+        if (view.container) {
+          view.container.style.cursor = selectionMode === "click" ? "crosshair" : "default";
+        }
+      }
+
+      function setClickMode(){
+        if (busy) return;
+        selectionMode = "click";
+        selectionEpoch++;
+        sketch.cancel();
+        updateSelectionMode();
+        message("Modo clique: clique em uma via; Shift + clique acrescenta ou remove trechos.");
+      }
+
+      function clearSelection(){
+        selectionEpoch++;
+        selectionVersion++;
+        clearTimeout(lengthTimer);
+        selectedIds = [];
+        highlight?.remove();
+        highlight = null;
+        drawingLayer.removeAll();
+        $("selectedCount").textContent = "0";
+        $("selectedLength").textContent = "0,00 km";
+        $("clearBtn").disabled = true;
+        updatePreview();
+      }
+
+      function updateSelectionAppearance(){
+        highlight?.remove();
+        highlight = null;
+        if (selectedIds.length && roadsLayerView) {
+          highlight = roadsLayerView.highlight(selectedIds);
+        }
+        $("selectedCount").textContent = selectedIds.length.toLocaleString("pt-BR");
+        $("clearBtn").disabled = busy || selectedIds.length === 0;
+        updatePreview();
+        scheduleSelectedLength();
+      }
+
+      function scheduleSelectedLength(){
+        selectionVersion++;
+        const myVersion = selectionVersion;
+        clearTimeout(lengthTimer);
+        if (!selectedIds.length){
+          $("selectedLength").textContent = "0,00 km";
+          return;
+        }
+        $("selectedLength").textContent = "Calculando...";
+        lengthTimer = setTimeout(() => calculateSelectedLength(myVersion), 160);
+      }
+
+      async function calculateSelectedLength(myVersion){
+        const snapshot = selectedIds.slice();
+        const candidates = ["SHAPE__Length", "st_length_"];
+        const lengthField = candidates.map(name => roads.fields.find(f => f.name.toLowerCase() === name.toLowerCase())).find(Boolean);
+        const missing = snapshot.filter(id => !lengthCache.has(id));
+        try {
+          for (let i = 0; i < missing.length; i += 200){
+            if (myVersion !== selectionVersion) return;
+            const ids = missing.slice(i, i + 200);
+            const q = roads.createQuery();
+            q.objectIds = ids;
+            q.returnGeometry = !lengthField;
+            q.outFields = lengthField ? [roads.objectIdField, lengthField.name] : [roads.objectIdField];
+            const result = await roads.queryFeatures(q);
+            if (myVersion !== selectionVersion) return;
+            for (const f of result.features){
+              const id = Number(f.attributes[roads.objectIdField]);
+              let meters = lengthField ? Number(f.attributes[lengthField.name]) : NaN;
+              if (!Number.isFinite(meters) && f.geometry){
+                try { meters = geometryEngine.planarLength(f.geometry, "meters"); }
+                catch (e) { meters = NaN; }
+              }
+              lengthCache.set(id, Number.isFinite(meters) ? Math.max(0, meters) : 0);
+            }
+          }
+          if (myVersion !== selectionVersion) return;
+          const meters = snapshot.reduce((sum, id) => sum + (lengthCache.get(id) || 0), 0);
+          $("selectedLength").textContent = `${(meters/1000).toLocaleString("pt-BR", {minimumFractionDigits:2, maximumFractionDigits:2})} km`;
+        } catch(error){
+          if (myVersion !== selectionVersion) return;
+          console.warn("Não foi possível calcular a extensão", error);
+          $("selectedLength").textContent = "Indisponível";
+        }
+      }
+
+      function updatePreview(){
+        const count = selectedIds.length;
+        const sensitive = $("sensitiveValue").value;
+        const flooded = $("floodedValue").value;
+        if (!count){
+          $("changePreview").textContent = "Nenhum trecho selecionado.";
+          $("applyBtn").disabled = true;
+          return;
+        }
+        const changes = [];
+        if (sensitive !== "keep") changes.push(`vias_sensiveis = ${sensitive === "sim" ? "sim" : "não"}`);
+        if (flooded !== "keep"){
+          changes.push(`vias_alagadas_inundadas = ${flooded === "sim" ? "sim" : "não"}`);
+          if (flooded === "sim") changes.push("data_edicao = data e hora atual");
+        }
+        $("changePreview").textContent = !changes.length
+          ? `${count.toLocaleString("pt-BR")} trecho(s) selecionado(s), mas nenhum campo foi escolhido para alteração.`
+          : `${count.toLocaleString("pt-BR")} trecho(s) receberão: ${changes.join(" | ")}`;
+        $("applyBtn").disabled = busy || !changes.length;
+      }
+
+      function startDrawing(){
+        if (busy) return;
+        clearSelection();
+        selectionMode = "draw";
+        updateSelectionMode();
+        message("Desenhe a área mantendo o botão do mouse pressionado.", false, true);
+        sketch.create("polygon", {mode:"freehand"});
+      }
+
+      sketch.on("create", event => {
+        if (event.state === "complete"){
+          suppressClickUntil = Date.now() + 450;
+          selectionMode = "click";
+          updateSelectionMode();
+          void selectByGeometry(event.graphic.geometry);
+        } else if (event.state === "cancel"){
+          suppressClickUntil = Date.now() + 250;
+          selectionMode = "click";
+          updateSelectionMode();
+        }
+      });
+
+      /*
+       * CONSULTA ESPACIAL SEGURA PARA POLÍGONOS À MÃO LIVRE
+       * A consulta pela API FeatureLayer.queryObjectIds() estava usando GET.
+       * A URL com os vértices completos e o token podia causar HTTP 400.
+       * POST move a geometria para o corpo da requisição e conserva o login.
+       */
+      async function queryRoadIdsByPolygonPost(polygon){
+        if (!polygon?.rings?.length) {
+          throw new Error("A seleção não contém um polígono válido.");
+        }
+        const response = await esriRequest(`${EDITABLE_ROADS_URL}/query`, {
+          method: "post",
+          responseType: "json",
+          query: {
+            f: "json",
+            where: getRoadDisplayWhere(),
+            geometry: JSON.stringify(polygon.toJSON()),
+            geometryType: "esriGeometryPolygon",
+            inSR: JSON.stringify(polygon.spatialReference.toJSON()),
+            spatialRel: "esriSpatialRelIntersects",
+            returnIdsOnly: true,
+            returnGeometry: false
+          }
+        });
+        const data = response?.data;
+        if (data?.error){
+          throw new Error(data.error.message || "Erro retornado pelo ArcGIS Server.");
+        }
+        if (!Array.isArray(data?.objectIds)){
+          throw new Error("O serviço não retornou a lista de identificadores.");
+        }
+        return data.objectIds;
+      }
+
+      /*
+       * PLANO B: quando o POST for rejeitado, usa uma consulta enxuta
+       * pelo retângulo envolvente e faz o intersect real no navegador.
+       * Assim, NÃO seleciona vias que estão no retângulo, mas fora do desenho.
+       */
+      async function queryRoadIdsByPolygonFallback(polygon){
+        const bbox = polygon?.extent;
+        if (!bbox){
+          throw new Error("Não foi possível calcular os limites do desenho.");
+        }
+        const bboxQuery = roads.createQuery();
+        bboxQuery.geometry = bbox;
+        bboxQuery.spatialRelationship = "intersects";
+        bboxQuery.where = getRoadDisplayWhere();
+        bboxQuery.returnGeometry = false;
+        const candidates = await roads.queryObjectIds(bboxQuery) || [];
+        if (!candidates.length) return [];
+
+        const matches = [];
+        const chunkSize = 150;
+        for (let i = 0; i < candidates.length; i += chunkSize){
+          const batch = candidates.slice(i, i + chunkSize);
+          const q = roads.createQuery();
+          q.objectIds = batch;
+          q.where = getRoadDisplayWhere();
+          q.returnGeometry = true;
+          q.outSpatialReference = polygon.spatialReference;
+          q.outFields = [roads.objectIdField];
+          const features = (await roads.queryFeatures(q)).features || [];
+          for (const feature of features){
+            if (!feature.geometry) continue;
+            if (geometryEngine.intersects(feature.geometry, polygon)){
+              const objectId = Number(feature.attributes[roads.objectIdField]);
+              if (Number.isFinite(objectId)) matches.push(objectId);
+            }
+          }
+        }
+        return matches;
+      }
+
+      function formatSelectionError(error){
+        // Nunca copiar a URL bruta: ela pode incluir token de autenticação.
+        const status = error?.details?.httpStatus ?? error?.status;
+        if (status === 498 || status === 499){
+          return "A autenticação expirou. Reconecte-se ao GeoItajaí e tente novamente.";
+        }
+        if (status === 403){
+          return "A camada recusou a consulta. Verifique suas permissões no Portal.";
+        }
+        const detail = String(error?.message || "erro desconhecido");
+        const clean = detail.split(/https?:\/\//)[0].trim();
+        return `A consulta espacial falhou${status ? ` (HTTP ${status})` : ""}. ${clean && clean.length < 160 ? clean : "Verifique a conexão e o serviço."}`;
+      }
+
+      async function selectByGeometry(geometry){
+        const selectionGeometry = geometry?.clone ? geometry.clone() : geometry;
+        clearSelection();
+        if (!selectionGeometry) return;
+        drawingLayer.add(new Graphic({
+          geometry: selectionGeometry,
+          symbol: {type:"simple-fill", color:[8,102,161,.12], outline:{color:[8,102,161,1],width:2}}
+        }));
+        message("Selecionando trechos do sistema viário...", false, true);
+        const epoch = selectionEpoch;
+        try {
+          let ids;
+          try {
+            ids = await queryRoadIdsByPolygonPost(selectionGeometry);
+          } catch (postError){
+            const status = postError?.details?.httpStatus ?? postError?.status;
+            if ([401, 403, 498, 499].includes(status)) throw postError;
+            console.warn("POST espacial indisponível; tentando consulta por área envolvente.", status || "sem código");
+            message("Usando seleção alternativa para confirmar os trechos dentro do desenho...", false, true);
+            ids = await queryRoadIdsByPolygonFallback(selectionGeometry);
+          }
+          // Se o usuário limpou a seleção no meio da consulta, não a recriar.
+          if (epoch !== selectionEpoch) return;
+          selectedIds = [...new Set((ids || []).map(Number).filter(Number.isFinite))];
+          updateSelectionAppearance();
+          message(selectedIds.length
+            ? `${selectedIds.length.toLocaleString("pt-BR")} trecho(s) selecionado(s). Nenhuma alteração foi salva.`
+            : "Nenhum trecho foi encontrado na área desenhada.", false, !!selectedIds.length);
+        } catch(error){
+          if (epoch !== selectionEpoch) return;
+          console.warn("Falha na seleção por desenho.", {status:error?.details?.httpStatus ?? error?.status, name:error?.name});
+          clearSelection();
+          message(`Não foi possível selecionar os trechos. ${formatSelectionError(error)}`, true, true);
+        }
+      }
+
+      // A camada histórica não interfere: o hitTest consulta somente a camada editável.
+      // Cliques são enfileirados, preservando a ordem de múltiplos Shift + clique rápidos.
+      view.on("click", event => {
+        if (busy || selectionMode !== "click" || !roadsLayerView || !roads.visible || Date.now() < suppressClickUntil) return;
+        const additive = Boolean(event.native?.shiftKey || shiftHeld);
+        const screenPoint = {x:event.x, y:event.y};
+        const epoch = selectionEpoch;
+        clickSelectionQueue = clickSelectionQueue.catch(() => {}).then(async () => {
+          if (busy || selectionMode !== "click" || epoch !== selectionEpoch) return;
+          try {
+            const hit = await view.hitTest(screenPoint, {include:[roads]});
+            if (busy || selectionMode !== "click" || epoch !== selectionEpoch) return;
+            const item = hit.results.find(result => result.graphic?.layer === roads);
+            const id = Number(item?.graphic?.attributes?.[roads.objectIdField]);
+            if (!Number.isFinite(id)){
+              if (!additive) clearSelection();
+              return;
+            }
+            if (additive){
+              selectedIds = selectedIds.includes(id)
+                ? selectedIds.filter(existing => existing !== id)
+                : [...selectedIds, id];
+            } else {
+              selectedIds = [id];
+              drawingLayer.removeAll();
+            }
+            updateSelectionAppearance();
+            message(`${selectedIds.length.toLocaleString("pt-BR")} trecho(s) selecionado(s). Use Shift + clique para acrescentar ou remover trechos.`);
+          } catch(error){
+            console.error("Falha ao selecionar por clique", error);
+            message("Não foi possível selecionar por clique. Verifique a exibição da camada.", true);
+          }
+        });
+      });
+
+      window.addEventListener("keydown", event => { if (event.key === "Shift") shiftHeld = true; });
+      window.addEventListener("keyup", event => { if (event.key === "Shift") shiftHeld = false; });
+      window.addEventListener("blur", () => { shiftHeld = false; });
+      updateSelectionMode();
+
+
+      /* ========================================================
+         CONFIRMAÇÃO
+         ======================================================== */
+
+      function closeConfirmation(){
+
+        $("confirmOverlay")
+          .classList
+          .add(
+            "hidden"
+          );
+
+      }
+
+
+      function openConfirmation(){
+
+        if(
+          !selectedIds.length ||
+          busy
+        ){
+
+          return;
+
+        }
+
+
+        const sensitive =
+          $("sensitiveValue")
+            .value;
+
+
+        const flooded =
+          $("floodedValue")
+            .value;
+
+
+        const changes =
+          [];
+
+
+        if(
+          sensitive !==
+          "keep"
+        ){
+
+          changes.push(
+
+            "<b>vias_sensiveis = " +
+
+            (
+              sensitive ===
+              "sim"
+                ? "sim"
+                : "não"
+            ) +
+
+            "</b>"
+
+          );
+
+        }
+
+
+        if(
+          flooded !==
+          "keep"
+        ){
+
+          changes.push(
+
+            "<b>vias_alagadas_inundadas = " +
+
+            (
+              flooded ===
+              "sim"
+                ? "sim"
+                : "não"
+            ) +
+
+            "</b>"
+
+          );
+
+
+          if(
+            flooded ===
+            "sim"
+          ){
+
+            changes.push(
+
+              "<b>data_edicao = data e hora atual</b>"
+
+            );
+
+          }
+
+        }
+
+
+        if(
+          !changes.length
+        ){
+
+          message(
+            "Escolha pelo menos um campo para alterar.",
+            true
+          );
+
+          return;
+
+        }
+
+
+        $("confirmText")
+          .innerHTML =
+          `
+          Serão atualizados
+          <b>${selectedIds.length.toLocaleString("pt-BR")} trecho(s)</b>.
+
+          <br><br>
+
+          ${changes.join("<br>")}
+
+          <br><br>
+
+          A alteração será gravada diretamente na camada
+          <b>vias_geo_defesa_civil_2026</b>.
+          `;
+
+
+        $("confirmOverlay")
+          .classList
+          .remove(
+            "hidden"
+          );
+
+      }
+
+
+      /* ========================================================
+         SALVAR EDIÇÃO
+         ======================================================== */
+
+      async function applyChanges(){
+
+        if(
+          !selectedIds.length ||
+          busy
+        ){
+
+          return;
+
+        }
+
+
+        closeConfirmation();
+
+
+        const sensitive =
+          $("sensitiveValue")
+            .value;
+
+
+        const flooded =
+          $("floodedValue")
+            .value;
+
+
+        if(
+          sensitive ===
+          "keep" &&
+          flooded ===
+          "keep"
+        ){
+
+          message(
+            "Nenhum campo foi escolhido para alteração.",
+            true
+          );
+
+          return;
+
+        }
+
+
+        busy =
+          true;
+
+
+        $("drawBtn").disabled = true;
+        $("clickBtn").disabled = true;
+        $("exportSensitiveBtn").disabled = true;
+
+        $("clearBtn")
+          .disabled =
+          true;
+
+
+        $("applyBtn")
+          .disabled =
+          true;
+
+
+        $("confirmEditBtn")
+          .disabled =
+          true;
+
+
+        $("exportBtn")
+          .disabled =
+          true;
+
+
+        $("progress")
+          .classList
+          .remove(
+            "hidden"
+          );
+
+
+        $("progress")
+          .firstElementChild
+          .style
+          .width =
+          "0%";
+
+
+        message(
+          "Salvando alterações no sistema viário...",
+          false,
+          true
+        );
+
+
+        let success =
+          0;
+
+
+        let failed =
+          0;
+
+
+        let firstError =
+          "";
+
+
+        try{
+
+          const batchSize =
+            200;
+
+
+          /*
+          Uma única data para toda a operação.
+          */
+
+          // ArcGIS REST espera campos Date como epoch em milissegundos.
+          // Evita erro: Cannot convert a value of type java.lang.String to TIMESTAMP.
+          const editionDate =
+            Date.now();
+
+
+          for(
+            let i = 0;
+            i < selectedIds.length;
+            i += batchSize
+          ){
+
+            const ids =
+              selectedIds.slice(
+                i,
+                i + batchSize
+              );
+
+
+            const updates =
+              ids.map(
+                id => {
+
+                  const attributes = {
+
+                    [roads.objectIdField]:
+                      id
+
+                  };
+
+
+                  /* VIA SENSÍVEL */
+
+                  if(
+                    sensitive ===
+                    "sim"
+                  ){
+
+                    attributes.vias_sensiveis =
+                      sensitiveYesCode;
+
+                  }
+                  else if(
+                    sensitive ===
+                    "nao"
+                  ){
+
+                    attributes.vias_sensiveis =
+                      sensitiveNoCode;
+
+                  }
+
+
+                  /* VIA ALAGADA */
+
+                  if(
+                    flooded ===
+                    "sim"
+                  ){
+
+                    attributes.vias_alagadas_inundadas =
+                      floodedYesCode;
+
+
+                    /*
+                    Grava automaticamente data/hora.
+                    */
+
+                    // Campo esriFieldTypeDate: enviar número (epoch ms), não string/Date serializado.
+                    attributes.data_edicao =
+                      editionDate;
+
+                  }
+                  else if(
+                    flooded ===
+                    "nao"
+                  ){
+
+                    attributes.vias_alagadas_inundadas =
+                      floodedNoCode;
+
+
+                    /*
+                    data_edicao é preservada.
+                    */
+
+                  }
+
+
+                  return new Graphic({
+
+                    attributes:
+                      attributes
+
+                  });
+
+                }
+              );
+
+
+            const result =
+              await roads.applyEdits({
+
+                updateFeatures:
+                  updates
+
+              });
+
+
+            const results =
+              result.updateFeatureResults ||
+              [];
+
+
+            if(
+              !results.length
+            ){
+
+              failed +=
+                ids.length;
+
+
+              if(
+                !firstError
+              ){
+
+                firstError =
+                  "O serviço não retornou o resultado da atualização.";
+
+              }
+
+            }
+            else{
+
+              for(
+                const editResult
+                of results
+              ){
+
+                if(
+                  editResult.error
+                ){
+
+                  failed++;
+
+
+                  if(
+                    !firstError
+                  ){
+
+                    const errorCode =
+                      editResult.error.code != null
+                        ? ` [código ${editResult.error.code}]`
+                        : "";
+
+                    const errorDetails =
+                      Array.isArray(editResult.error.details) &&
+                      editResult.error.details.length
+                        ? ` | ${editResult.error.details.join(" | ")}`
+                        : "";
+
+                    firstError =
+                      (
+                        editResult.error.message ||
+                        editResult.error.description ||
+                        "Erro de edição"
+                      ) +
+                      errorCode +
+                      errorDetails;
+
+                  }
+
+                }
+                else{
+
+                  success++;
+
+                }
+
+              }
+
+            }
+
+
+            const processed =
+              Math.min(
+
+                selectedIds.length,
+
+                i + ids.length
+
+              );
+
+
+            const percent =
+              Math.round(
+
+                (
+                  processed /
+                  selectedIds.length
+                ) *
+
+                100
+
+              );
+
+
+            $("progress")
+              .firstElementChild
+              .style
+              .width =
+              `${percent}%`;
+
+          }
+
+
+          roads.refresh();
+
+
+          if(
+            failed
+          ){
+
+            message(
+
+              `${success.toLocaleString("pt-BR")} trecho(s) atualizados e ${failed.toLocaleString("pt-BR")} com erro. ${firstError}`,
+
+              true,
+
+              true
+
+            );
+
+          }
+          else{
+
+            message(
+
+              `${success.toLocaleString("pt-BR")} trecho(s) atualizados com sucesso.`,
+
+              false,
+
+              true
+
+            );
+
+
+            clearSelection();
+
+
+            $("sensitiveValue")
+              .value =
+              "keep";
+
+
+            $("floodedValue")
+              .value =
+              "keep";
+
+
+            await refreshCounts();
+
+
+            await applyDisplayFilter();
+
+          }
+
+        }
+        catch(error){
+
+          console.error(
+            "Erro ao editar:",
+            error
+          );
+
+
+          message(
+
+            `A edição não foi concluída: ${
+              error &&
+              error.message
+                ? error.message
+                : "verifique a autenticação e as permissões da camada."
+            }`,
+
+            true,
+
+            true
+
+          );
+
+        }
+        finally{
+
+          busy =
+            false;
+
+
+          $("progress")
+            .classList
+            .add(
+              "hidden"
+            );
+
+
+          $("drawBtn").disabled = false;
+          $("clickBtn").disabled = false;
+          $("exportSensitiveBtn").disabled = false;
+
+          $("clearBtn")
+            .disabled =
+            !selectedIds.length;
+
+
+          $("confirmEditBtn")
+            .disabled =
+            false;
+
+
+          $("exportBtn")
+            .disabled =
+            false;
+
+
+          updatePreview();
+
+        }
+
+      }
+
+
+      /* ========================================================
+         PESQUISA DE VIA
+         ======================================================== */
+
+      async function locate(){
+
+        const term =
+          $("roadSearch")
+            .value
+            .trim();
+
+
+        if(
+          term.length <
+          2
+        ){
+
+          message(
+            "Digite ao menos duas letras.",
+            true
+          );
+
+          return;
+
+        }
+
+
+        const escaped =
+          term.replaceAll(
+            "'",
+            "''"
+          );
+
+
+        const query =
+          roads.createQuery();
+
+
+        query.where =
+          `nome LIKE '%${escaped}%'`;
+
+
+        query.returnGeometry =
+          true;
+
+
+        query.outFields = [
+          "nome"
+        ];
+
+
+        query.num =
+          500;
+
+
+        try{
+
+          const result =
+            await roads.queryFeatures(
+              query
+            );
+
+
+          if(
+            !result.features.length
+          ){
+
+            message(
+              "Via não encontrada.",
+              true
+            );
+
+            return;
+
+          }
+
+
+          await view.goTo(
+
+            result.features,
+
+            {
+              duration:800
+            }
+
+          );
+
+
+          message(
+
+            `${result.features.length.toLocaleString("pt-BR")} trecho(s) localizado(s).`
+
+          );
+
+        }
+        catch(error){
+
+          console.error(
+            error
+          );
+
+
+          message(
+            "Não foi possível localizar a via.",
+            true
+          );
+
+        }
+
+      }
+
+
+      /* ========================================================
+         GEOJSON
+         ======================================================== */
+
+      function geometryToGeoJSON(
+        geometry
+      ){
+
+        if(
+          !geometry
+        ){
+
+          return null;
+
+        }
+
+
+        if(
+          geometry.type ===
+          "polyline"
+        ){
+
+          const paths =
+            geometry.paths ||
+            [];
+
+
+          if(
+            paths.length ===
+            1
+          ){
+
+            return {
+
+              type:"LineString",
+
+              coordinates:
+                paths[0].map(
+                  point => [
+                    point[0],
+                    point[1]
+                  ]
+                )
+
+            };
+
+          }
+
+
+          return {
+
+            type:"MultiLineString",
+
+            coordinates:
+              paths.map(
+                path =>
+                  path.map(
+                    point => [
+                      point[0],
+                      point[1]
+                    ]
+                  )
+              )
+
+          };
+
+        }
+
+
+        if(
+          geometry.type ===
+          "point"
+        ){
+
+          return {
+
+            type:"Point",
+
+            coordinates:[
+              geometry.x,
+              geometry.y
+            ]
+
+          };
+
+        }
+
+
+        if(
+          geometry.type ===
+          "polygon"
+        ){
+
+          return {
+
+            type:"Polygon",
+
+            coordinates:
+              geometry.rings.map(
+                ring =>
+                  ring.map(
+                    point => [
+                      point[0],
+                      point[1]
+                    ]
+                  )
+              )
+
+          };
+
+        }
+
+
+        return null;
+
+      }
+
+
+      function formatDate(
+        value
+      ){
+
+        if(
+          value ===
+          null ||
+          value ===
+          undefined ||
+          value ===
+          ""
+        ){
+
+          return null;
+
+        }
+
+
+        const date =
+          new Date(
+            value
+          );
+
+
+        if(
+          Number.isNaN(
+            date.getTime()
+          )
+        ){
+
+          return null;
+
+        }
+
+
+        return date.toLocaleString(
+
+          "pt-BR",
+
+          {
+            day:"2-digit",
+            month:"2-digit",
+            year:"numeric",
+            hour:"2-digit",
+            minute:"2-digit",
+            second:"2-digit"
+          }
+
+        );
+
+      }
+
+
+      function exportFilename(kind){
+        const now = new Date();
+        const pad = value => String(value).padStart(2,"0");
+        const prefix = kind === "sensitive" ? "vias_sensiveis" : "vias_inundadas";
+        return `${prefix}_${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}.geojson`;
+      }
+
+
+      // Mantém URLs prontas enquanto a página estiver aberta, para permitir
+      // um segundo clique REAL do usuário se um iframe bloquear o download automático.
+      const preparedDownloadUrls = new Map();
+
+      function prepareGeoJSONDownload(object, filename, kind){
+        const blob = new Blob(
+          [JSON.stringify(object, null, 2)],
+          {type:"application/geo+json;charset=utf-8"}
+        );
+        const url = URL.createObjectURL(blob);
+        const previous = preparedDownloadUrls.get(kind);
+        preparedDownloadUrls.set(kind, url);
+
+        const sensitive = kind === "sensitive";
+        const link = $(sensitive ? "downloadSensitiveReady" : "downloadFloodedReady");
+        const box = $(sensitive ? "exportSensitiveReadyBox" : "exportFloodedReadyBox");
+        const label = $(sensitive ? "exportSensitiveFileInfo" : "exportFloodedFileInfo");
+        link.href = url;
+        link.download = filename;
+        label.textContent = `${object.features.length.toLocaleString("pt-BR")} trechos · ${filename}`;
+        box.classList.remove("hidden");
+        $("exportReadyBox").classList.remove("hidden");
+
+        // Revoga a versão anterior apenas depois que o link foi atualizado.
+        if (previous) URL.revokeObjectURL(previous);
+        return {blob, link};
+      }
+
+      function triggerBrowserDownload(link){
+        // Alguns navegadores/iframes bloqueiam um clique sintético após operações
+        // assíncronas. O link visível continua disponível para um clique manual.
+        const anchor = document.createElement("a");
+        anchor.href = link.href;
+        anchor.download = link.download;
+        anchor.style.display = "none";
+        document.body.appendChild(anchor);
+        anchor.click();
+        setTimeout(() => anchor.remove(), 1500);
+      }
+
+      window.addEventListener("pagehide", () => {
+        for (const url of preparedDownloadUrls.values()) URL.revokeObjectURL(url);
+        preparedDownloadUrls.clear();
+      });
+
+      async function queryBatchComplete(ids){
+        const q = roads.createQuery();
+        q.objectIds = ids;
+        q.where = "1=1";
+        q.returnGeometry = true;
+        q.outFields = ["*"];
+        q.outSpatialReference = {wkid:4326};
+        const response = await roads.queryFeatures(q);
+        // Usar Map nativo: ArcGISMap está reservado apenas à instância cartográfica.
+        const found = new Map(response.features.map(feature => [Number(feature.attributes[roads.objectIdField]), feature]));
+        const missing = ids.filter(id => !found.has(Number(id)));
+        if (!missing.length) return response.features;
+        if (ids.length === 1){
+          throw new Error(`O trecho ${ids[0]} não foi retornado pela camada. A exportação completa foi interrompida.`);
+        }
+        // Serviços com limites de registros ou respostas parciais são consultados novamente em blocos menores.
+        const center = Math.ceil(missing.length / 2);
+        const recovered = [];
+        for (const subset of [missing.slice(0,center), missing.slice(center)]){
+          if (subset.length) recovered.push(...await queryBatchComplete(subset));
+        }
+        return [...response.features, ...recovered];
+      }
+
+      async function exportRoadsGeoJSON(kind){
+        if (busy) return;
+        const sensitive = kind === "sensitive";
+        const field = sensitive ? "vias_sensiveis" : "vias_alagadas_inundadas";
+        const yesCode = sensitive ? sensitiveYesCode : floodedYesCode;
+        const label = sensitive ? "vias sensíveis" : "vias inundadas";
+        const filename = exportFilename(kind);
+
+        // O seletor nativo deve ser aberto AQUI, na ativação real do botão,
+        // antes de qualquer await. Após as consultas ArcGIS o navegador pode
+        // bloquear downloads disparados por JavaScript sem gesto do usuário.
+        let fileHandlePromise = null;
+        if (window.isSecureContext && typeof window.showSaveFilePicker === "function"){
+          try {
+            fileHandlePromise = window.showSaveFilePicker({
+              suggestedName:filename,
+              types:[{
+                description:"Arquivo GeoJSON",
+                accept:{"application/geo+json":[".geojson"]}
+              }],
+              excludeAcceptAllOption:false
+            });
+          } catch (pickerError){
+            console.warn("Seletor nativo indisponível; usando download pelo navegador.", pickerError);
+          }
+        }
+
+        busy = true;
+        $("exportBtn").disabled = true;
+        $("exportSensitiveBtn").disabled = true;
+        $("drawBtn").disabled = true;
+        $("clickBtn").disabled = true;
+        $("applyBtn").disabled = true;
+
+        try {
+          let fileHandle = null;
+          if (fileHandlePromise){
+            try {
+              fileHandle = await fileHandlePromise;
+            } catch (pickerError){
+              if (pickerError && pickerError.name === "AbortError"){
+                message("Salvamento cancelado. Clique novamente em Exportar para escolher um arquivo.", false);
+                return;
+              }
+              console.warn("Não foi possível abrir a janela de salvamento. Tentando download comum.", pickerError);
+            }
+          }
+
+          message(`Consultando ${label} na camada editável...`, false, true);
+          // Consulta ao serviço, independente do recorte visual, zoom, filtros e seleção no mapa.
+          const query = roads.createQuery();
+          query.where = `${field} = ${sqlValue(yesCode)}`;
+          query.returnGeometry = false;
+          const ids = [...new Set((await roads.queryObjectIds(query) || []).map(Number))].filter(Number.isFinite);
+          if (!ids.length){
+            message(`Não existem ${label} marcadas como sim para exportar.`, true);
+            return;
+          }
+          const exported = [];
+          const batchSize = Math.min(200, Math.max(1, roads.capabilities?.query?.maxRecordCount || 200));
+          for (let i = 0; i < ids.length; i += batchSize){
+            const batch = ids.slice(i, i+batchSize);
+            const results = await queryBatchComplete(batch);
+            for (const f of results){
+              const properties = {...f.attributes};
+              const when = properties.data_edicao;
+              const parsed = when === null || when === undefined ? null : new Date(when);
+              properties.data_edicao_iso = parsed && !Number.isNaN(parsed.getTime()) ? parsed.toISOString() : null;
+              properties.data_edicao_formatada = formatDate(when);
+              const geometry = geometryToGeoJSON(f.geometry);
+              if (!geometry){
+                throw new Error(`Trecho ${properties[roads.objectIdField]} sem geometria GeoJSON válida.`);
+              }
+              exported.push({
+                type:"Feature", id:properties[roads.objectIdField], properties, geometry
+              });
+            }
+            message(`Preparando ${label}: ${Math.min(i+batch.length,ids.length).toLocaleString("pt-BR")} de ${ids.length.toLocaleString("pt-BR")} trechos...`, false, true);
+          }
+          if (exported.length !== ids.length){
+            throw new Error(`Resultado incompleto: ${exported.length} de ${ids.length} feições. Download cancelado para evitar perda de dados.`);
+          }
+          const data = {
+            type:"FeatureCollection",
+            name: sensitive ? "vias_sensiveis" : "vias_inundadas",
+            metadata:{
+              origem:EDITABLE_ROADS_URL,
+              campo:field,
+              filtro:`${field} = ${String(yesCode)}`,
+              total:exported.length,
+              sistema_referencia:"EPSG:4326",
+              data_exportacao:new Date().toISOString()
+            },
+            features:exported
+          };
+
+          const prepared = prepareGeoJSONDownload(data, filename, kind);
+          let savedWithPicker = false;
+          if (fileHandle){
+            try {
+              const writable = await fileHandle.createWritable();
+              await writable.write(prepared.blob);
+              await writable.close();
+              savedWithPicker = true;
+            } catch (saveError){
+              console.warn("O salvamento direto falhou; tentando download comum.", saveError);
+            }
+          }
+          if (savedWithPicker){
+            message(`${exported.length.toLocaleString("pt-BR")} ${label} salvas em ${filename}. O link para baixar novamente permanece disponível.`, false, true);
+          } else {
+            triggerBrowserDownload(prepared.link);
+            message(`${exported.length.toLocaleString("pt-BR")} ${label} prontas em GeoJSON. Se o download não iniciou, clique em «Baixar» na área de exportação.`, false, true);
+          }
+          await refreshCounts();
+        } catch(error){
+          console.error(`Falha na exportação de ${label}`, error);
+          message(`Falha ao exportar ${label}: ${error.message || "verifique a conexão ou a permissão de leitura"}.`, true, true);
+        } finally {
+          busy = false;
+          $("drawBtn").disabled = false;
+          $("clickBtn").disabled = false;
+          $("exportBtn").disabled = false;
+          $("exportSensitiveBtn").disabled = false;
+          updatePreview();
+        }
+      }
+
+
+      /* ========================================================
+         EVENTOS
+         ======================================================== */
+
+      $("loginBtn")
+        .addEventListener(
+
+          "click",
+
+          async () => {
+
+            /*
+            Reconecta do zero.
+            */
+
+            esriId.destroyCredentials();
+
+
+            await signIn();
+
+          }
+
+        );
+
+
+      $("clickBtn").addEventListener("click", setClickMode);
+      $("drawBtn").addEventListener("click", startDrawing);
+
+
+      $("clearBtn")
+        .addEventListener(
+          "click",
+          clearSelection
+        );
+
+
+      $("applyBtn")
+        .addEventListener(
+          "click",
+          openConfirmation
+        );
+
+
+      $("cancelEditBtn")
+        .addEventListener(
+          "click",
+          closeConfirmation
+        );
+
+
+      $("confirmEditBtn")
+        .addEventListener(
+          "click",
+          applyChanges
+        );
+
+
+      $("confirmOverlay")
+        .addEventListener(
+
+          "click",
+
+          event => {
+
+            if(
+              event.target ===
+              $("confirmOverlay")
+            ){
+
+              closeConfirmation();
+
+            }
+
+          }
+
+        );
+
+
+      $("sensitiveValue")
+        .addEventListener(
+          "change",
+          updatePreview
+        );
+
+
+      $("floodedValue")
+        .addEventListener(
+          "change",
+          updatePreview
+        );
+
+
+      $("displayFilter")
+        .addEventListener(
+          "change",
+          applyDisplayFilter
+        );
+
+
+      $("showRoads")
+        .addEventListener(
+
+          "change",
+
+          updateLayerVisibility
+
+        );
+
+
+      $("showReference")
+        .addEventListener(
+
+          "change",
+
+          updateLayerVisibility
+
+        );
+
+
+      $("searchBtn")
+        .addEventListener(
+          "click",
+          locate
+        );
+
+
+      $("roadSearch")
+        .addEventListener(
+
+          "keydown",
+
+          event => {
+
+            if(
+              event.key ===
+              "Enter"
+            ){
+
+              locate();
+
+            }
+
+          }
+
+        );
+
+
+      $("exportBtn").addEventListener("click", () => exportRoadsGeoJSON("flooded"));
+      $("exportSensitiveBtn").addEventListener("click", () => exportRoadsGeoJSON("sensitive"));
+
+
+      /* ========================================================
+         CONTROLE DA REFERÊNCIA
+         ======================================================== */
+
+      $("referenceSlider")
+        .addEventListener(
+
+          "input",
+
+          updateReferenceFilter
+
+        );
+
+
+      $("referenceAccBtn")
+        .addEventListener(
+
+          "click",
+
+          () => {
+
+            referenceMode =
+              "acc";
+
+
+            $("referenceAccBtn")
+              .classList
+              .add(
+                "active"
+              );
+
+
+            $("referenceExactBtn")
+              .classList
+              .remove(
+                "active"
+              );
+
+
+            updateReferenceFilter();
+
+          }
+
+        );
+
+
+      $("referenceExactBtn")
+        .addEventListener(
+
+          "click",
+
+          () => {
+
+            referenceMode =
+              "exact";
+
+
+            $("referenceExactBtn")
+              .classList
+              .add(
+                "active"
+              );
+
+
+            $("referenceAccBtn")
+              .classList
+              .remove(
+                "active"
+              );
+
+
+            updateReferenceFilter();
+
+          }
+
+        );
+
+
+      /* ========================================================
+         INICIALIZAÇÃO
+         ======================================================== */
+
+      const failsafe =
+        setTimeout(
+
+          () => {
+
+            $("loading")
+              .style
+              .display =
+              "none";
+
+          },
+
+          10000
+
+        );
+
+
+      view
+        .when()
+        .then(
+
+          async () => {
+
+            try{
+
+              await checkAuth();
+
+
+              clearTimeout(
+                failsafe
+              );
+
+
+              $("loading")
+                .style
+                .display =
+                "none";
+
+
+              updateLayerVisibility();
+
+            }
+            catch(error){
+
+              console.error(
+                "Erro durante a inicialização:",
+                error
+              );
+
+
+              clearTimeout(
+                failsafe
+              );
+
+
+              $("loading")
+                .style
+                .display =
+                "none";
+
+
+              setAuth(
+                false,
+                "Login necessário"
+              );
+
+
+              message(
+                "Entre no Portal GeoItajaí para acessar o editor.",
+                true,
+                true
+              );
+
+            }
+
+          }
+
+        )
+        .catch(
+
+          error => {
+
+            console.error(
+              "Erro ao carregar o mapa:",
+              error
+            );
+
+
+            clearTimeout(
+              failsafe
+            );
+
+
+            $("loading")
+              .style
+              .display =
+              "none";
+
+
+            setAuth(
+              false,
+              "Erro de inicialização"
+            );
+
+
+            message(
+              "Não foi possível inicializar o mapa.",
+              true,
+              true
+            );
+
+          }
+
+        );
+
+    });
+
+  </script>
+
+</body>
+</html>
