@@ -1584,8 +1584,8 @@
          SISTEMA VIÁRIO EDITÁVEL
          ======================================================== */
 
-      const roads =
-        new FeatureLayer({
+      function createRoads(){
+        return new FeatureLayer({
 
           url:
             EDITABLE_ROADS_URL,
@@ -1752,14 +1752,16 @@
           }
 
         });
+      }
+      let roads = createRoads();
 
 
       /* ========================================================
          CAMADA DE REFERÊNCIA
          ======================================================== */
 
-      const reference =
-        new FeatureLayer({
+      function createReference(){
+        return new FeatureLayer({
 
           url:
             REFERENCE_URL,
@@ -1803,6 +1805,8 @@
           }
 
         });
+      }
+      let reference = createReference();
 
 
       /*
@@ -1813,13 +1817,8 @@
       seleção
       */
 
-      map.addMany([
-
-        roads,
-        reference,
-        drawingLayer
-
-      ]);
+      // Camadas protegidas serão adicionadas após a autenticação.
+      map.add(drawingLayer);
 
 
       /* ========================================================
@@ -1938,8 +1937,12 @@
       let suppressClickUntil = 0;
 
 
-      let busy =
-        false;
+      let busy = false;
+      let authReady = false;
+      let authInProgress = false;
+      let retryCredential = false;
+      let referenceAvailable = false;
+      let layerStage = "camada editável";
 
 
       /*
@@ -2194,226 +2197,143 @@
          AUTENTICAÇÃO
          ======================================================== */
 
-      function setAuth(
-        ok,
-        text
-      ){
-
-        $("authDot")
-          .classList
-          .toggle(
-            "ok",
-            ok
-          );
-
-
-        $("authText")
-          .textContent =
-          text;
-
-
-        $("loginBtn")
-          .textContent =
-          ok
-            ? "Reconectar"
-            : "Entrar";
-
-
-        $("drawBtn").disabled = !ok || busy;
-        $("clickBtn").disabled = !ok || busy;
-        $("exportBtn").disabled = !ok || busy;
-        $("exportSensitiveBtn").disabled = !ok || busy;
-
+      function setAuth(ok, text){
+        authReady = ok;
+        $("authDot").classList.toggle("ok", ok);
+        $("authText").textContent = text;
+        $("loginBtn").textContent = ok ? "Reconectar" : "Entrar";
+        for (const id of ["drawBtn","clickBtn","exportBtn","exportSensitiveBtn","searchBtn","roadSearch","displayFilter","referenceSlider","referenceAccBtn","referenceExactBtn","showRoads","showReference"]) {
+          $(id).disabled = !ok || busy;
+        }
+        if (!ok) {
+          roads.visible = false;
+          reference.visible = false;
+          $("applyBtn").disabled = true;
+          $("confirmEditBtn").disabled = true;
+        } else {
+          $("confirmEditBtn").disabled = false;
+          updatePreview();
+        }
       }
 
+      // Exibir apenas códigos e nomes técnicos: nunca tokens, URLs completas ou credenciais.
+      function authDiagnostic(error){
+        const candidates = [error?.details?.httpStatus, error?.details?.raw?.error?.code,
+          error?.details?.raw?.code, error?.details?.error?.code, error?.code, error?.status];
+        const code = candidates.map(Number).find(v => Number.isInteger(v) && v >= 400 && v <= 599);
+        const name = String(error?.name || "");
+        const safeName = /^[a-zA-Z0-9:_-]{1,80}$/.test(name) ? name : "";
+        let hint = "";
+        if (code === 498 || code === 499) hint = "Token inválido ou não aceito pelo serviço. Reconecte-se.";
+        else if (code === 401 || code === 403) hint = "Acesso negado. Confira as permissões no Portal e na camada.";
+        else if (code === 502 || code === 503 || code === 504) hint = "O Portal ou o GISServer pode estar indisponível.";
+        else if (code === 400) hint = "O Portal recusou a solicitação. Confira o retorno do serviço.";
+        else if (!code) hint = "Verifique a conexão, o CORS do Portal/GISServer e o acesso ao serviço.";
+        return {code, name:safeName, text:[code ? "Código " + code + "." : "", safeName ? "(" + safeName + ")." : "", hint].filter(Boolean).join(" ")};
+      }
+
+      function showAccessError(stage, error){
+        const info = authDiagnostic(error);
+        retryCredential = info.code === 498 || info.code === 499;
+        console.warn("GeoItajaí — etapa:", stage, "código:", info.code || "não informado", "tipo:", info.name || "não informado");
+        setAuth(false, stage === "login no Portal" ? "Login necessário" : "Login efetuado; serviço indisponível");
+        message(stage === "login no Portal"
+          ? "Falha no login no Portal GeoItajaí. " + info.text
+          : "Login no Portal efetuado. Falha na etapa: " + stage + ". " + info.text,
+          true, true);
+      }
+
+      function resetProtectedLayers(){
+        // Em caso de falha, uma nova instância evita reutilizar a promessa rejeitada.
+        clearSelection();
+        sketch.cancel();
+        if (map.layers.indexOf(roads) >= 0) map.remove(roads);
+        if (map.layers.indexOf(reference) >= 0) map.remove(reference);
+        roads.destroy();
+        reference.destroy();
+        roads = createRoads();
+        reference = createReference();
+        roadsLayerView = null;
+        referenceLayerView = null;
+        referenceAvailable = false;
+        lengthCache.clear();
+      }
 
       async function loadProtectedResources(){
-
+        layerStage = "carregamento da camada editável";
+        resetProtectedLayers();
         await roads.load();
-
-
+        layerStage = "verificação das permissões de edição";
+        if (roads.capabilities?.operations?.supportsUpdate === false || roads.editingEnabled === false) {
+          const err = new Error("Atualização de feições não habilitada");
+          err.code = 403;
+          throw err;
+        }
         configureDomains();
+        layerStage = "visualização da camada editável";
+        map.add(roads, 0);
+        roadsLayerView = await view.whenLayerView(roads);
 
-
-        /*
-        A camada de referência não precisa
-        ser editável.
-        */
-
-        try{
-
+        // Uma falha na referência é sinalizada sem bloquear a edição.
+        try {
           await reference.load();
-
-        }
-        catch(error){
-
-          console.warn(
-            "Erro ao carregar referência:",
-            error
-          );
-
+          map.add(reference, 1);
+          referenceLayerView = await view.whenLayerView(reference);
+          referenceAvailable = true;
+        } catch(error) {
+          if (map.layers.indexOf(reference) >= 0) map.remove(reference);
+          const info = authDiagnostic(error);
+          console.warn("GeoItajaí — referência indisponível:", info.code || "", info.name || "");
         }
 
-
-        if(
-          !roadsLayerView
-        ){
-
-          roadsLayerView =
-            await view.whenLayerView(
-              roads
-            );
-
-        }
-
-
-        if(
-          !referenceLayerView
-        ){
-
-          try{
-
-            referenceLayerView =
-              await view.whenLayerView(
-                reference
-              );
-
-          }
-          catch(error){
-
-            console.warn(
-              "LayerView de referência indisponível.",
-              error
-            );
-
-          }
-
-        }
-
-
-        setAuth(
-          true,
-          "Acesso autorizado"
-        );
-
-
-        $("loading")
-          .style
-          .display =
-          "none";
-
-
+        layerStage = "filtros e indicadores";
+        setAuth(true, "Acesso autorizado");
+        updateLayerVisibility();
         await applyDisplayFilter();
-
-
         await updateReferenceFilter();
-
-
         await refreshCounts();
-
+        message(referenceAvailable
+          ? "Acesso autorizado. O editor está disponível."
+          : "Acesso autorizado. A camada de referência está indisponível; o editor permanece habilitado.",
+          !referenceAvailable, !referenceAvailable);
       }
 
-
-      async function signIn(){
-
-        try{
-
-          setAuth(
-            false,
-            "Abrindo autenticação..."
-          );
-
-
-          $("loading")
-            .style
-            .display =
-            "grid";
-
-
-          /*
-          Mantido o padrão de autenticação
-          do projeto original.
-          */
-
-          await esriId.getCredential(
-
-            `${PORTAL_URL}/sharing`
-
-          );
-
-
-          await loadProtectedResources();
-
-
-          message(
-            "Acesso autorizado. O editor está disponível."
-          );
-
+      async function startAccess(interactive){
+        if (authInProgress || busy) return;
+        const reconnect = interactive && (authReady || retryCredential);
+        authInProgress = true;
+        $("loginBtn").disabled = true;
+        setAuth(false, interactive ? "Abrindo autenticação..." : "Verificando acesso...");
+        $("loading").style.display = "grid";
+        let credential;
+        try {
+          if (reconnect) { esriId.destroyCredentials(); retryCredential = false; }
+          credential = interactive
+            ? await esriId.getCredential(`${PORTAL_URL}/sharing`)
+            : await esriId.checkSignInStatus(`${PORTAL_URL}/sharing`);
+        } catch(error) {
+          if (interactive) showAccessError("login no Portal", error);
+          else {
+            setAuth(false, "Login necessário");
+            message("Clique em Entrar para acessar o Portal GeoItajaí.", false, true);
+          }
         }
-        catch(error){
-
-          console.error(
-            "Erro de autenticação:",
-            error
-          );
-
-
-          $("loading")
-            .style
-            .display =
-            "none";
-
-
-          setAuth(
-            false,
-            "Login necessário"
-          );
-
-
-          message(
-            "Não foi possível autenticar no Portal GeoItajaí.",
-            true,
-            true
-          );
-
+        try {
+          if (credential) {
+            setAuth(false, "Login efetuado; carregando serviços...");
+            await loadProtectedResources();
+          }
+        } catch(error) {
+          showAccessError(layerStage, error);
+        } finally {
+          authInProgress = false;
+          $("loginBtn").disabled = false;
+          $("loading").style.display = "none";
         }
-
       }
 
-
-      async function checkAuth(){
-
-        try{
-
-          await esriId.checkSignInStatus(
-
-            `${PORTAL_URL}/sharing`
-
-          );
-
-
-          await loadProtectedResources();
-
-        }
-        catch(error){
-
-          $("loading")
-            .style
-            .display =
-            "none";
-
-
-          setAuth(
-            false,
-            "Login necessário"
-          );
-
-
-          await signIn();
-
-        }
-
-      }
+      async function signIn(){ await startAccess(true); }
+      async function checkAuth(){ await startAccess(false); }
 
 
       /* ========================================================
@@ -2422,6 +2342,7 @@
 
       function updateLayerVisibility(){
 
+        if (!authReady) { roads.visible = false; reference.visible = false; return; }
         roads.visible =
           $("showRoads")
             .checked;
@@ -2625,6 +2546,11 @@
         }
 
 
+        // Não consultar a referência antes do login ou se a carga falhou.
+        if (!authReady || !referenceAvailable) {
+          $("referenceVisibleCount").textContent = "--";
+          return;
+        }
         /*
         Contagem vem diretamente do serviço,
         usando o mesmo filtro.
@@ -2710,7 +2636,7 @@
       }
 
       function setClickMode(){
-        if (busy) return;
+        if (!authReady || busy) return;
         selectionMode = "click";
         selectionEpoch++;
         sketch.cancel();
@@ -2809,11 +2735,11 @@
         $("changePreview").textContent = !changes.length
           ? `${count.toLocaleString("pt-BR")} trecho(s) selecionado(s), mas nenhum campo foi escolhido para alteração.`
           : `${count.toLocaleString("pt-BR")} trecho(s) receberão: ${changes.join(" | ")}`;
-        $("applyBtn").disabled = busy || !changes.length;
+        $("applyBtn").disabled = !authReady || busy || !changes.length;
       }
 
       function startDrawing(){
-        if (busy) return;
+        if (!authReady || busy) return;
         clearSelection();
         selectionMode = "draw";
         updateSelectionMode();
@@ -2923,6 +2849,7 @@
       }
 
       async function selectByGeometry(geometry){
+        if (!authReady || busy) return;
         const selectionGeometry = geometry?.clone ? geometry.clone() : geometry;
         clearSelection();
         if (!selectionGeometry) return;
@@ -2961,7 +2888,7 @@
       // A camada histórica não interfere: o hitTest consulta somente a camada editável.
       // Cliques são enfileirados, preservando a ordem de múltiplos Shift + clique rápidos.
       view.on("click", event => {
-        if (busy || selectionMode !== "click" || !roadsLayerView || !roads.visible || Date.now() < suppressClickUntil) return;
+        if (!authReady || busy || selectionMode !== "click" || !roadsLayerView || !roads.visible || Date.now() < suppressClickUntil) return;
         const additive = Boolean(event.native?.shiftKey || shiftHeld);
         const screenPoint = {x:event.x, y:event.y};
         const epoch = selectionEpoch;
@@ -3017,7 +2944,7 @@
       function openConfirmation(){
 
         if(
-          !selectedIds.length ||
+          !authReady || !selectedIds.length ||
           busy
         ){
 
@@ -3147,7 +3074,7 @@
       async function applyChanges(){
 
         if(
-          !selectedIds.length ||
+          !authReady || !selectedIds.length ||
           busy
         ){
 
@@ -3594,6 +3521,7 @@
 
       async function locate(){
 
+        if (!authReady || busy) return;
         const term =
           $("roadSearch")
             .value
@@ -3949,7 +3877,7 @@
       }
 
       async function exportRoadsGeoJSON(kind){
-        if (busy) return;
+        if (!authReady || busy) return;
         const sensitive = kind === "sensitive";
         const field = sensitive ? "vias_sensiveis" : "vias_alagadas_inundadas";
         const yesCode = sensitive ? sensitiveYesCode : floodedYesCode;
@@ -4087,13 +4015,6 @@
           "click",
 
           async () => {
-
-            /*
-            Reconecta do zero.
-            */
-
-            esriId.destroyCredentials();
-
 
             await signIn();
 
@@ -4310,6 +4231,7 @@
          INICIALIZAÇÃO
          ======================================================== */
 
+      setAuth(false, "Verificando acesso...");
       const failsafe =
         setTimeout(
 
