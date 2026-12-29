@@ -2,11 +2,10 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#032E53"><title>Histórico de Inundação | Itajaí</title>
-<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#032E53"><meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'"><title>Vias sensíveis à inundação | Itajaí</title>
 <link rel="stylesheet" href="https://js.arcgis.com/4.34/esri/themes/light/main.css">
 <style>
-:root{--navy:#032E53;--green:#17B26A;--yellow:#FFC402;--red:#D92D20;--blue:#2496D4;--ink:#172033;--muted:#596779;--border:#dce3eb;--shadow:0 8px 28px #032e5326}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}body{display:flex;flex-direction:column;overflow:hidden;background:#eef3f6}button,input{font:inherit}button{cursor:pointer;min-height:44px;border:1px solid var(--border);border-radius:10px;background:white;color:var(--navy);padding:9px 12px;font-weight:650}button:hover{background:#edf4f8}button:disabled{opacity:.6;cursor:wait}button:focus-visible,input:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}.hidden{display:none!important}header{background:var(--navy);color:white;padding:12px max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:4px solid var(--green)}header h1{font-size:19px;margin:0}header p{font-size:12px;margin:3px 0 0;color:#d6e5f0}header button{background:transparent;color:white;border-color:#ffffff60;flex-shrink:0}header button:hover{background:#ffffff20}main{flex:1;min-height:0;position:relative}#viewDiv{position:absolute;inset:0}.panel{background:#fffffffa;box-shadow:var(--shadow);border:1px solid var(--border);border-radius:14px}#tools{position:absolute;z-index:5;top:14px;left:14px;width:355px;max-height:calc(100% - 70px);overflow:auto;padding:16px}h2{font-size:16px;color:var(--navy);margin:0 0 6px}.hint,.note{font-size:12px;line-height:1.5;color:var(--muted);margin:5px 0 10px}label{display:block;font-size:12px;font-weight:650;margin:10px 0 5px}input{width:100%;min-width:0;height:44px;padding:10px;border:1px solid #b7c5d3;border-radius:9px;font-size:16px;color:var(--ink);background:white}.searchLine{display:flex;gap:6px}.primary{background:var(--navy);color:white;border-color:var(--navy)}.primary:hover{background:#0b466f}.actions{display:flex;gap:7px;margin-top:9px}.actions button{flex:1;font-size:13px}#gps{background:var(--green);color:#032e53;border-color:var(--green)}#gps:hover{background:#36c784}#candidates{margin-top:8px;max-height:200px;overflow:auto}#candidates button{display:block;width:100%;text-align:left;font-size:13px;margin-bottom:5px}#result{border-left:4px solid var(--yellow);background:#fff9df;padding:12px;margin-top:12px;border-radius:8px}#result h3{font-size:14px;margin:0 0 5px;color:var(--navy)}#result p{font-size:12px;line-height:1.5;margin:4px 0}#result.error{border-color:var(--red);background:#fff0ed}.resultActions{display:flex;justify-content:flex-end}#clear{font-size:12px;min-height:36px;margin-top:5px}#status{position:absolute;z-index:8;bottom:35px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);padding:10px 14px;background:#fff4ec;border-left:4px solid var(--red);font-size:13px;border-radius:8px;box-shadow:var(--shadow)}#listPanel{position:absolute;z-index:5;right:14px;top:14px;width:320px;max-height:calc(100% - 70px);display:flex;flex-direction:column;overflow:hidden;transition:width .18s ease,max-height .18s ease}#listPanel.collapsed{width:220px}#toggleList{border:0;border-radius:0;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:15px;font-size:15px;background:white}#listBody{padding:0 15px 12px;display:flex;flex-direction:column;min-height:0}#listPanel.collapsed #listBody{display:none}#summary{font-size:12px;margin:9px 0;color:var(--muted)}#streetList{overflow:auto;min-height:0;max-height:48vh}.street{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;border:0;border-top:1px solid #e9eef2;border-radius:0;text-align:left;padding:12px 0;font-size:13px}.street span{min-width:0;overflow-wrap:anywhere}.street small{display:block;color:var(--muted);font-weight:400;margin-top:3px}.street b{white-space:nowrap;font-size:12px}.updatedAt{font-size:11px;color:var(--muted);margin-top:10px}.legend{font-size:12px;display:flex;align-items:center;gap:8px;padding-top:12px;border-top:1px solid var(--border);margin-top:12px}.line{width:28px;height:4px;border-radius:4px;background:var(--red);flex-shrink:0}.empty{font-size:13px;line-height:1.5;padding:14px 0;color:var(--muted)}#loading{position:absolute;z-index:20;inset:0;display:grid;place-items:center;background:#ffffffde;color:var(--navy);padding:24px;text-align:center}dialog{border:0;border-radius:16px;width:min(570px,calc(100% - 24px));max-height:85dvh;box-shadow:var(--shadow);padding:22px}dialog::backdrop{background:#032e5399}dialog p{font-size:14px;line-height:1.6}dialog .dialogTop{display:flex;align-items:center;justify-content:space-between;gap:10px}.esri-popup__main-container{max-width:min(340px,calc(100vw - 24px))!important}
+:root{--navy:#032E53;--green:#17B26A;--yellow:#FFC402;--red:#D92D20;--blue:#2496D4;--ink:#172033;--muted:#596779;--border:#dce3eb;--shadow:0 8px 28px #032e5326}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}body{display:flex;flex-direction:column;overflow:hidden;background:#eef3f6}button,input{font:inherit}button{cursor:pointer;min-height:44px;border:1px solid var(--border);border-radius:10px;background:white;color:var(--navy);padding:9px 12px;font-weight:650}button:hover{background:#edf4f8}button:disabled{opacity:.6;cursor:wait}button:focus-visible,input:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}.hidden{display:none!important}header{background:var(--navy);color:white;padding:12px max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:4px solid var(--green)}header h1{font-size:19px;margin:0}header p{font-size:12px;margin:3px 0 0;color:#d6e5f0}header button{background:transparent;color:white;border-color:#ffffff60;flex-shrink:0}header button:hover{background:#ffffff20}main{flex:1;min-height:0;position:relative}#viewDiv{position:absolute;inset:0}.panel{background:#fffffffa;box-shadow:var(--shadow);border:1px solid var(--border);border-radius:14px}#tools{position:absolute;z-index:5;top:14px;left:14px;width:355px;max-height:calc(100% - 70px);overflow:auto;padding:16px}h2{font-size:16px;color:var(--navy);margin:0 0 6px}.hint,.note{font-size:12px;line-height:1.5;color:var(--muted);margin:5px 0 10px}label{display:block;font-size:12px;font-weight:650;margin:10px 0 5px}input{width:100%;min-width:0;height:44px;padding:10px;border:1px solid #b7c5d3;border-radius:9px;font-size:16px;color:var(--ink);background:white}.searchLine{display:flex;gap:6px}.primary{background:var(--navy);color:white;border-color:var(--navy)}.primary:hover{background:#0b466f}.actions{display:flex;gap:7px;margin-top:9px}.actions button{flex:1;font-size:13px}#gps{background:var(--green);color:#032e53;border-color:var(--green)}#gps:hover{background:#36c784}#candidates{margin-top:8px;max-height:200px;overflow:auto}#candidates button{display:block;width:100%;text-align:left;font-size:13px;margin-bottom:5px}#result{border-left:4px solid var(--yellow);background:#fff9df;padding:12px;margin-top:12px;border-radius:8px}#result h3{font-size:14px;margin:0 0 5px;color:var(--navy)}#result p{font-size:12px;line-height:1.5;margin:4px 0}#result.error{border-color:var(--red);background:#fff0ed}.resultActions{display:flex;justify-content:flex-end}#clear{font-size:12px;min-height:36px;margin-top:5px}#status{position:absolute;z-index:8;bottom:35px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);padding:10px 14px;background:#fff4ec;border-left:4px solid var(--red);font-size:13px;border-radius:8px;box-shadow:var(--shadow)}#listPanel{position:absolute;z-index:5;right:14px;top:14px;width:320px;max-height:calc(100% - 70px);display:flex;flex-direction:column;overflow:hidden;transition:width .18s ease,max-height .18s ease}#listPanel.collapsed{width:220px}#toggleList{border:0;border-radius:0;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:15px;font-size:15px;background:white}#listBody{padding:0 15px 12px;display:flex;flex-direction:column;min-height:0}#listPanel.collapsed #listBody{display:none}#summary{font-size:12px;margin:9px 0;color:var(--muted)}#streetList{overflow:auto;min-height:0;max-height:48vh}.street{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;border:0;border-top:1px solid #e9eef2;border-radius:0;text-align:left;padding:12px 0;font-size:13px}.street span{min-width:0;overflow-wrap:anywhere}.street small{display:block;color:var(--muted);font-weight:400;margin-top:3px}.street b{white-space:nowrap;font-size:12px}.updatedAt{font-size:11px;color:var(--muted);margin-top:10px}.legend{font-size:12px;display:flex;align-items:center;gap:8px;padding-top:12px;border-top:1px solid var(--border);margin-top:12px}.line{width:28px;height:4px;border-radius:4px;background:var(--blue);flex-shrink:0}.empty{font-size:13px;line-height:1.5;padding:14px 0;color:var(--muted)}#loading{position:absolute;z-index:20;inset:0;display:grid;place-items:center;background:#ffffffde;color:var(--navy);padding:24px;text-align:center}dialog{border:0;border-radius:16px;width:min(570px,calc(100% - 24px));max-height:85dvh;box-shadow:var(--shadow);padding:22px}dialog::backdrop{background:#032e5399}dialog p{font-size:14px;line-height:1.6}dialog .dialogTop{display:flex;align-items:center;justify-content:space-between;gap:10px}.esri-popup__main-container{max-width:min(340px,calc(100vw - 24px))!important}
 @media(max-width:1180px) and (min-width:701px){
 #tools{width:300px;padding:13px}
 #listPanel{width:270px}
@@ -557,7 +556,7 @@ main{
   backdrop-filter:blur(8px);
   pointer-events:none;
 }
-#projectionCard[data-state="active"]{border-left-color:var(--red)}
+#projectionCard[data-state="active"]{border-left-color:var(--blue)}
 #projectionCard[data-state="empty"]{border-left-color:#e5a400}
 #projectionCard[data-state="error"]{border-left-color:var(--red)}
 #projectionCard .projectionIcon{
@@ -572,7 +571,7 @@ main{
   font-size:15px;
   font-weight:800;
 }
-#projectionCard[data-state="active"] .projectionIcon{background:#ffe8e6;color:#a9251c}
+#projectionCard[data-state="active"] .projectionIcon{background:#e6f4fb;color:#0866A1}
 #projectionCard[data-state="empty"] .projectionIcon{background:#fff2cc;color:#986900}
 #projectionCard[data-state="error"] .projectionIcon{background:#ffe8e6;color:#a9251c}
 #projectionCard .projectionCopy{min-width:0}
@@ -697,35 +696,36 @@ main{
 </style>
 </head>
 <body>
-<header><div><h1>Histórico de Inundação</h1><p>Defesa Civil de Itajaí · Informações para a população</p></div><button id="infoBtn" type="button" aria-label="Sobre o mapa" title="Sobre o mapa" aria-haspopup="dialog" aria-controls="aboutMap">i</button></header>
-<main><div id="viewDiv" aria-label="Mapa de Histórico de Inundação em Itajaí"></div>
-<section id="tools" class="panel" aria-label="Consultar localização"><h2>Consulte um local</h2><p id="intro" class="hint">Pesquise seu endereço ou use o GPS para consultar ocorrências de inundação nas proximidades.</p>
+<header><div><h1>Vias sensíveis à inundação</h1><p>Defesa Civil de Itajaí · Informações para a população</p></div><button id="infoBtn" type="button" aria-label="Sobre o mapa" title="Sobre o mapa" aria-haspopup="dialog" aria-controls="aboutMap">i</button></header>
+<main><div id="viewDiv" aria-label="Mapa de vias sensíveis à inundação em Itajaí"></div>
+<section id="tools" class="panel" aria-label="Consultar localização"><h2>Consulte um local</h2><p id="intro" class="hint">Pesquise seu endereço ou use o GPS para consultar vias classificadas como sensíveis nas proximidades.</p>
 <div id="searchControls"><form id="addressForm"><label for="address">Rua e número em Itajaí</label><div class="searchLine"><input id="address" type="search" placeholder="Ex.: Rua Uruguai, 458" autocomplete="street-address" required><button id="searchBtn" class="primary" type="submit">Buscar</button></div></form>
-<div id="candidates" aria-live="polite"></div><div class="actions"><button id="gps" type="button">◎ Usar meu GPS</button><button id="overview" type="button">Ver todas as ocorrências</button></div>
+<div id="candidates" aria-live="polite"></div><div class="actions"><button id="gps" type="button">◎ Usar meu GPS</button><button id="overview" type="button">Ver todas as vias sensíveis</button></div>
 </div><button id="changeLocation" type="button" aria-expanded="false" aria-controls="searchControls">⌕ Consultar outro local</button>
 <section id="result" class="hidden" role="status" aria-live="polite"><h3 id="resultTitle"></h3><p id="resultText"></p><p id="resultDetail"></p><p id="safetyNote" class="note"></p><details id="distanceDetails" class="hidden"><summary>Distância e precisão</summary><p id="distanceText"></p></details><div class="resultActions"><button id="clear" type="button">Limpar local</button></div></section>
-<div class="legend"><span class="line"></span><span class="desktopLabel">Vias com registros de inundação</span><span class="mobileLabel">Ocorrências de inundação</span></div><div class="updatedAt">Aguardando consulta...</div></section>
+<div class="legend"><span class="line"></span><span class="desktopLabel">Vias sensíveis à inundação</span><span class="mobileLabel">Vias sensíveis à inundação</span></div><div class="updatedAt">Aguardando consulta...</div></section>
 <aside id="listPanel" class="panel collapsed"><button id="toggleList" type="button" aria-expanded="false" aria-controls="listBody"><span id="listTitle">Vias</span><span id="chevron" aria-hidden="true">+</span></button><div id="listBody"><label for="streetSearch">Filtrar vias</label><input id="streetSearch" type="search" placeholder="Nome da via"><p id="summary">Consultando...</p><div id="streetList"></div></div></aside>
-<section id="projectionCard" class="hidden" role="status" aria-live="polite" aria-atomic="true" aria-label="Registro histórico das ocorrências de inundação">
+<section id="projectionCard" class="hidden" role="status" aria-live="polite" aria-atomic="true" aria-label="Classificação das vias sensíveis à inundação">
   <span class="projectionIcon" id="projectionCardIcon" aria-hidden="true">i</span>
   <div class="projectionCopy"><strong id="projectionCardTitle"></strong><p id="projectionCardDetail"></p><small id="projectionCardMeta"></small></div>
 </section>
 <div id="mapSelectionHint" class="hidden" role="status" aria-live="polite">Toque no ponto do mapa que deseja analisar. <button id="cancelMapSelection" type="button">Cancelar</button></div>
-<div id="status" class="hidden" role="status"></div><div id="loading">Consultando ocorrências de inundação...</div></main>
+<div id="status" class="hidden" role="status"></div><div id="loading">Consultando vias sensíveis...</div></main>
 
 <dialog id="aboutMap" aria-labelledby="aboutTitle">
   <div class="dialogTop"><h2 id="aboutTitle">Sobre o mapa</h2><button id="closeAbout" type="button" aria-label="Fechar informações" autofocus>×</button></div>
-  <p>O mapa <strong>Histórico de Inundação</strong> mostra os trechos de vias com registro de inundação disponibilizado pela Defesa Civil de Itajaí, destacados em vermelho.</p>
-  <p>A camada histórica corresponde ao evento de 08 de novembro de 2026, das 01h às 13h. Os registros não descrevem a situação atual das vias.</p>
-  <p>Para analisar um local, pesquise um endereço, utilize o GPS ou ative o botão de seleção (⌖) e depois toque no ponto desejado. A análise procura registros nos trechos viários em um raio de 1 km e informa a distância aproximada em linha reta até o trecho registrado mais próximo.</p>
-  <p><strong>Atenção:</strong> o conteúdo é histórico. A presença ou ausência de ocorrências não confirma a condição atual ou a segurança das vias. Consulte as orientações oficiais da Defesa Civil.</p>
+  <p>O mapa <strong>Vias sensíveis à inundação</strong> apresenta em azul os trechos classificados como sensíveis pela Defesa Civil de Itajaí na camada do sistema viário atualizado.</p>
+  <p>A classificação acompanha a view pública do sistema viário. O mapa atualiza a cada minuto e ao retornar à aba. Alterações salvas no editor operacional são refletidas conforme disponibilizadas pela camada.</p>
+  <p>Para analisar um local, pesquise um endereço, utilize o GPS ou ative o botão de seleção (⌖) e depois toque no ponto desejado. A análise procura vias classificadas como sensíveis em um raio de 1 km e informa a distância aproximada em linha reta até o trecho sensível mais próximo.</p>
+  <p><strong>Atenção:</strong> via sensível não significa via atualmente inundada. A ausência de classificação também não significa ausência de risco. Para verificar ocorrências atuais, consulte o mapa de Inundação em Tempo Real e as orientações da Defesa Civil.</p>
 </dialog>
 <script src="https://js.arcgis.com/4.34/"></script>
 <script>
 'use strict';
-const VIAS_URL='https://arcgis.itajai.sc.gov.br/server/rest/services/Hosted/vias_inundadas_08_jan_2026_/FeatureServer/0';
-const PUBLIC_FILTER="1=1";
-const NEARBY_METERS=1000;
+const VIAS_URL='https://arcgis.itajai.sc.gov.br/server/rest/services/Hosted/vias_geo_defesa_civil_2026_view/FeatureServer/0';
+// Domínio do Portal: 1 = sim; 2 = não. A camada pública é somente leitura.
+const PUBLIC_FILTER="vias_sensiveis = '1'";
+const REFRESH_MS=60000, NEARBY_METERS=1000;
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const km=n=>Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -759,7 +759,7 @@ $('toggleList').onclick=()=>collapseList(!$('listPanel').classList.contains('col
 if(typeof require==='undefined'){$('loading').textContent='Não foi possível carregar o mapa. Verifique sua conexão e recarregue a página.'}
 else require(['esri/config','esri/Map','esri/views/MapView','esri/layers/FeatureLayer','esri/layers/GraphicsLayer','esri/Graphic','esri/geometry/Point','esri/geometry/projection','esri/geometry/geometryEngine','esri/request'],(config,Map,MapView,FeatureLayer,GraphicsLayer,Graphic,Point,projection,geometryEngine,esriRequest)=>{
 config.request.interceptors.push({urls:VIAS_URL.replace(/\/0$/,''),before(p){p.requestOptions.query={...p.requestOptions.query,_ts:Date.now()}}});
-const layer=new FeatureLayer({url:VIAS_URL,title:'Histórico de Inundação',outFields:['fid','nome','nomeabrev'],definitionExpression:PUBLIC_FILTER,renderer:{type:'simple',symbol:{type:'simple-line',color:[217,45,32,.96],width:3.5}},popupEnabled:false});
+const layer=new FeatureLayer({url:VIAS_URL,title:'Vias sensíveis à inundação',outFields:['fid','nome','nomeabrev','vias_sensiveis','st_length_','SHAPE__Length'],definitionExpression:PUBLIC_FILTER,renderer:{type:'simple',symbol:{type:'simple-line',color:[36,150,212,.98],width:3.5}},popupEnabled:false});
 const markerLayer=new GraphicsLayer({title:'Local consultado',listMode:'hide'}),map=new Map({basemap:'osm',layers:[layer,markerLayer]});
 const view=new MapView({container:'viewDiv',map,center:[-48.7350,-26.9350],zoom:12,constraints:{snapToZoom:false},popupEnabled:false});view.ui.move('zoom','top-left');
 /* Controles rápidos: Home + GPS + Sobre */
@@ -844,29 +844,30 @@ function fitControls(){
 }
 const controlsObserver=new ResizeObserver(fitControls);controlsObserver.observe($('tools'));controlsObserver.observe($('listPanel'));window.addEventListener('resize',fitControls);fitControls();
 setTimeout(()=>{if(!$('loading').classList.contains('hidden')){$('loading').classList.add('hidden');notify('O carregamento está demorando. Verifique sua conexão; a consulta continua em andamento.')}},25000);
-let summaries=[],historicalFeatures=[],busy=false,loaded=false,lastCount=null,selected=null,selectionToken=0,searchToken=0,zoomToken=0;
+let summaries=[],busy=false,loaded=false,lastRefresh=0,lastCount=null,selected=null,selectionToken=0,searchToken=0,zoomToken=0;
 const projectionReady=projection.load();projectionReady.catch(()=>{});
-const NO_NEARBY_NOTE='A ausência de registros neste evento não significa ausência de risco de inundação. Este mapa não informa a condição atual.';
-const NEARBY_NOTE='Registro histórico do evento de 08/11/2026. Não representa a condição atual das vias.';
+const NO_NEARBY_NOTE='A ausência de classificação não garante ausência de risco. Acompanhe os alertas da Defesa Civil.';
+const NEARBY_NOTE='A classificação de sensibilidade não indica inundação no momento. Consulte os alertas oficiais.';
 
+const CHECK_FORMAT=new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
 function renderProjectionCard(count,state='ok'){
   const card=$('projectionCard'),title=$('projectionCardTitle'),detail=$('projectionCardDetail'),meta=$('projectionCardMeta');
   const currentState=state==='error'?'error':count===0?'empty':'active';
   card.dataset.state=currentState;
   card.classList.remove('hidden');
-  meta.textContent='';
+  $('projectionCardIcon').textContent=currentState==='error'?'!':'i';
   if(currentState==='error'){
-    $('projectionCardIcon').textContent='!';
-    title.textContent='Dados históricos temporariamente indisponíveis.';
-    detail.textContent='Não foi possível carregar as ocorrências deste evento.';
+    title.textContent='Dados temporariamente indisponíveis.';
+    detail.textContent='Não foi possível consultar a classificação de vias sensíveis.';
+    meta.textContent=lastRefresh?'Última consulta concluída: '+CHECK_FORMAT.format(new Date(lastRefresh)):'';
   }else if(currentState==='empty'){
-    $('projectionCardIcon').textContent='i';
-    title.textContent='Sem registros para este evento.';
-    detail.textContent='Registro histórico de 08/11/2026, das 01h às 13h.';
+    title.textContent='Vias sensíveis à inundação';
+    detail.textContent='Nenhum trecho está classificado como sensível. Isso não garante ausência de risco.';
+    meta.textContent='Consulta: '+CHECK_FORMAT.format(new Date(lastRefresh))+' · atualização a cada minuto';
   }else{
-    $('projectionCardIcon').textContent='!';
-    title.textContent='Ocorrências históricas de inundação.';
-    detail.textContent='Evento: 08/11/2026, das 01h às 13h';
+    title.textContent='Vias sensíveis à inundação';
+    detail.textContent=count.toLocaleString('pt-BR')+' '+(count===1?'trecho classificado':'trechos classificados')+' como '+(count===1?'sensível.':'sensíveis.')+' Não indica inundação atual.';
+    meta.textContent='Consulta: '+CHECK_FORMAT.format(new Date(lastRefresh))+' · atualização a cada minuto';
   }
 }
 function result(title,text,detail='',error=false,safety='',extra=''){
@@ -880,34 +881,34 @@ $('changeLocation').onclick=()=>{const open=$('tools').classList.toggle('editing
 function renderList(){
   const term=norm($('streetSearch').value);
   const items=summaries.filter(x=>norm(x.name).includes(term));
-  $('listTitle').textContent=lastCount===0?'Sem registros no mapa':`Vias com inundação (${summaries.length})`;
+  $('listTitle').textContent=lastCount===0?'Sem vias sensíveis':`Vias sensíveis (${summaries.length})`;
   $('summary').textContent=term
     ?`${items.length} de ${summaries.length} vias`
     :`${summaries.length} vias · ${km(summaries.reduce((n,x)=>n+x.km,0))} km de trechos cadastrados`;
   $('streetList').innerHTML=items.length
     ?items.map(x=>`<button class="street" type="button" data-index="${summaries.indexOf(x)}"><span>${esc(x.name)}<small>Toque para localizar o trecho no mapa</small></span><b>${km(x.km)} km</b></button>`).join('')
-    :`<div class="empty">${lastCount===0?'Sem registros de inundação neste evento. A ausência de ocorrências não garante ausência de risco.':'Nenhuma via encontrada para este filtro.'}</div>`;
+    :`<div class="empty">${lastCount===0?'Nenhum trecho classificado como sensível. Isso não garante ausência de risco.':'Nenhuma via encontrada para este filtro.'}</div>`;
 }
 $('streetSearch').oninput=renderList;
-async function goExtent(where=PUBLIC_FILTER){const token=++zoomToken;try{const q=layer.createQuery();q.where=where;const r=await layer.queryExtent(q);if(token!==zoomToken)return;if(r.extent&&r.count)await view.goTo(r.extent.expand(1.25));else if(where===PUBLIC_FILTER)await view.goTo({center:[-48.7350,-26.9350],zoom:12})}catch(e){if(e.name!=='AbortError')notify('Não foi possível enquadrar as ocorrências agora.')}}
+async function goExtent(where=PUBLIC_FILTER){const token=++zoomToken;try{const q=layer.createQuery();q.where=where;const r=await layer.queryExtent(q);if(token!==zoomToken)return;if(r.extent&&r.count)await view.goTo(r.extent.expand(1.25));else if(where===PUBLIC_FILTER)await view.goTo({center:[-48.7350,-26.9350],zoom:12})}catch(e){if(e.name!=='AbortError')notify('Não foi possível enquadrar as vias sensíveis agora.')}}
 $('overview').onclick=()=>{if(matchMedia('(max-width:700px)').matches)collapseList(true);goExtent()};
 $('streetList').onclick=e=>{const row=e.target.closest('[data-index]');if(!row)return;const item=summaries[Number(row.dataset.index)];if(matchMedia('(max-width:700px)').matches)collapseList(true);const clause=item.raw===null?'nome IS NULL':`nome = '${String(item.raw).replaceAll("'","''")}'`;goExtent(`${PUBLIC_FILTER} AND (${clause})`)};
-function historicalName(a){return String(a.nome||a.nomeabrev||'Via sem nome cadastrado').trim()||'Via sem nome cadastrado';}
-async function fetchBatches(ids,fields,geometry=false){
- const output=[],seen=new Set();
- for(let i=0;i<ids.length;i+=300){
-  const q=layer.createQuery();q.where=PUBLIC_FILTER;q.objectIds=ids.slice(i,i+300);q.outFields=fields;q.returnGeometry=geometry;
-  if(geometry)q.outSpatialReference={wkid:31982};
-  const r=await layer.queryFeatures(q);
-  if(r.exceededTransferLimit)throw new Error('Consulta incompleta. Tente novamente.');
-  for(const f of r.features){
-    const id=f.attributes?.[layer.objectIdField];
-    if(id==null||seen.has(id))throw new Error('Identificadores de trechos incompletos ou duplicados.');
-    seen.add(id);output.push(f);
+async function fetchBatches(ids,fields,geometry=false,token=null){
+  const output=[],seen=new Set(),oid=layer.objectIdField;
+  for(let i=0;i<ids.length;i+=300){
+    if(token!==null&&token!==selectionToken)return null;
+    const batch=ids.slice(i,i+300),q=layer.createQuery();
+    q.where=PUBLIC_FILTER;q.objectIds=batch;q.outFields=[...new Set([oid,...fields])];q.returnGeometry=geometry;
+    if(geometry)q.outSpatialReference={wkid:31982};
+    const r=await layer.queryFeatures(q);
+    if(r.exceededTransferLimit||r.features.length!==batch.length)throw new Error('A classificação mudou durante a consulta ou a resposta foi incompleta. Tente novamente.');
+    for(const f of r.features){
+      const id=String(f.attributes?.[oid]);
+      if(id==='undefined'||seen.has(id))throw new Error('Identificadores incompletos.');
+      seen.add(id);output.push(f);
+    }
   }
- }
- if(output.length!==ids.length)throw new Error('Consulta incompleta. Tente novamente.');
- return output;
+  return output;
 }
 async function update(){
   if(busy)return;
@@ -916,34 +917,35 @@ async function update(){
     await layer.load();
     const q=layer.createQuery();q.where=PUBLIC_FILTER;
     const ids=await layer.queryObjectIds(q)||[];
-    const features=await fetchBatches(ids,['fid','nome','nomeabrev'],true);
+    const features=await fetchBatches(ids,['nome','nomeabrev','st_length_','SHAPE__Length']);
     const groups=new globalThis.Map();
     for(const f of features){
-      if(!f.geometry)throw new Error('Geometria histórica indisponível.');
-      const a=f.attributes||{},raw=a.nome??null,key=raw??historicalName(a);
+      const raw=f.attributes.nome??null,key=raw;
       let item=groups.get(key);
-      if(!item){item={raw,name:historicalName(a),count:0,km:0};groups.set(key,item);}
+      if(!item){item={raw,name:String(raw||f.attributes.nomeabrev||'Via sem nome cadastrado').trim()||'Via sem nome cadastrado',count:0,km:0};groups.set(key,item);}
       item.count++;
-      const length=geometryEngine.planarLength(f.geometry,'meters');
-      if(!Number.isFinite(length)||length<0)throw new Error('Extensão inválida para um trecho histórico.');
-      item.km+=length/1000;
+      item.km+=(Number(f.attributes.st_length_)||Number(f.attributes.SHAPE__Length)||0)/1000;
     }
-    const first=!loaded;
-    historicalFeatures=features;
-    summaries=[...groups.values()].sort((a,b)=>b.km-a.km);
-    lastCount=features.length;loaded=true;renderList();
+    summaries=[...groups.values()].sort((a,b)=>b.km-a.km||a.name.localeCompare(b.name,'pt-BR'));
+    const returning=lastCount===0&&features.length>0;
+    lastCount=features.length;loaded=true;lastRefresh=Date.now();
+    renderList();
+    // Força a camada desenhada a reler as geometrias, inclusive marcações desfeitas.
+    layer.refresh();
     $('status').classList.add('hidden');
-    document.querySelectorAll('.updatedAt').forEach(el=>el.textContent='Registro histórico · 08/11/2026');
+    document.querySelectorAll('.updatedAt').forEach(el=>el.textContent='Consultado às '+CHECK_FORMAT.format(new Date(lastRefresh))+' · Verificação a cada minuto');
     renderProjectionCard(features.length);
-    if(first&&!selected&&features.length)goExtent();
+    if(returning&&!selected)goExtent();
     if(selected)checkNearby(selected,false);
-  }catch(e){
-    console.error(e);
+  }catch(error){
+    console.warn('Falha ao atualizar vias sensíveis',{name:error?.name,status:error?.details?.httpStatus});
     renderProjectionCard(null,'error');
-    notify('Não foi possível consultar os registros históricos. Recarregue a página para tentar novamente.');
-    if(!loaded){$('summary').textContent='Consulta indisponível';$('streetList').innerHTML='<p class="empty">Não foi possível carregar os registros de inundação.</p>';}
-    if(selected){selectionToken++;result('Consulta indisponível','Não foi possível confirmar os registros históricos próximos.','',true);}
-  }finally{busy=false;$('loading').classList.add('hidden');}
+    notify(loaded?'Não foi possível atualizar. Os dados exibidos podem estar desatualizados.':'Não foi possível consultar as vias sensíveis. Tentaremos novamente automaticamente.');
+    if(!loaded){$('summary').textContent='Consulta indisponível';$('streetList').innerHTML='<p class="empty">Não foi possível carregar as vias sensíveis.</p>';}
+    if(selected){selectionToken++;result('Consulta indisponível','Não foi possível confirmar a classificação de vias próximas com dados atualizados.','',true);}
+  }finally{
+    busy=false;$('loading').classList.add('hidden');
+  }
 }
 async function checkNearby(location,move=true){
   if(move)compactSearch();
@@ -955,7 +957,7 @@ async function checkNearby(location,move=true){
     geometry:location.point,
     symbol:{type:'simple-marker',style:'circle',size:14,color:'#032E53',outline:{color:'#FFC402',width:3}}
   }));
-  result('Consultando ocorrências próximas…',location.label);
+  result('Consultando vias sensíveis próximas…',location.label);
   if(move){
     if(matchMedia('(max-width:700px)').matches)collapseList(true);
     view.goTo({target:location.point,zoom:16}).catch(()=>{});
@@ -966,9 +968,15 @@ async function checkNearby(location,move=true){
     if(token!==selectionToken)return;
     const pointUTM=projection.project(location.point,{wkid:31982});
     if(!pointUTM)throw new Error('Falha na projeção de coordenadas');
-    if(!loaded)throw new Error('Base histórica ainda indisponível');
-    const features=historicalFeatures;
-    if(token!==selectionToken)return;
+    const q=layer.createQuery();
+    q.where=PUBLIC_FILTER;
+    q.geometry=location.point;
+    q.distance=NEARBY_METERS;
+    q.units='meters';
+    q.spatialRelationship='intersects';
+    const ids=await layer.queryObjectIds(q)||[];
+    const features=await fetchBatches(ids,['nome'],true,token);
+    if(token!==selectionToken||features===null)return;
     let nearest=null,nearbyCount=0;
     for(const f of features){
       if(!f.geometry)throw new Error('Geometria indisponível para consulta');
@@ -977,7 +985,7 @@ async function checkNearby(location,move=true){
       if(c.distance<=NEARBY_METERS){
         nearbyCount++;
         if(!nearest||c.distance<nearest.distance){
-          nearest={distance:c.distance,coordinate:c.coordinate,name:historicalName(f.attributes)};
+          nearest={distance:c.distance,coordinate:c.coordinate,name:f.attributes.nome||'Via sem nome cadastrado'};
         }
       }
     }
@@ -985,15 +993,15 @@ async function checkNearby(location,move=true){
       ?`Precisão informada pelo GPS: aproximadamente ${Math.round(location.accuracy)} m.`:'';
     const context=location.label;
     if(nearbyCount>0){
-      result('Registro histórico de inundação em até 1 km',
-        `Foram identificados ${nearbyCount} ${nearbyCount===1?'trecho viário com registro de inundação':'trechos viários com registros de inundação'} nas proximidades do local consultado, no evento de 08/11/2026.`,
-        `Trecho registrado mais próximo: ${nearest.name}.`,false,NEARBY_NOTE,
+      result('Via sensível encontrada em até 1 km',
+        `Foram identificados ${nearbyCount} ${nearbyCount===1?'trecho viário sensível':'trechos viários sensíveis'} nas proximidades do local consultado.`,
+        `Trecho sensível mais próximo: ${nearest.name}.`,false,NEARBY_NOTE,
         `${context}. Distância aproximada em linha reta até o trecho mais próximo: ${Math.round(nearest.distance)} m. ${accuracy}`);
       markerLayer.add(new Graphic({geometry:nearest.coordinate,
-        symbol:{type:'simple-marker',size:10,color:'#D92D20',outline:{color:'white',width:2}}}));
+        symbol:{type:'simple-marker',size:10,color:'#2496D4',outline:{color:'white',width:2}}}));
     }else{
-      result('Nenhum registro histórico em até 1 km',
-        'Não há trechos com inundação cadastrada no raio consultado para o evento de 08/11/2026.',
+      result('Nenhuma via sensível encontrada em até 1 km',
+        'Não foram identificados trechos classificados como sensíveis no raio consultado.',
         'Local consultado no mapa',false,NO_NEARBY_NOTE,
         `${context}. Raio consultado: 1 km. ${accuracy}`);
     }
@@ -1001,7 +1009,7 @@ async function checkNearby(location,move=true){
     if(token!==selectionToken)return;
     console.error(e);
     result('Dados temporariamente indisponíveis',
-      'Não foi possível verificar os registros históricos próximos a este local. Tente novamente em instantes.',
+      'Não foi possível verificar as vias sensíveis próximas a este local. Tente novamente em instantes.',
       '',true);
   }
 }
@@ -1029,7 +1037,12 @@ $('addressForm').onsubmit=async e=>{e.preventDefault();setMapSelection(false);co
   $('candidates').appendChild(b)
 }}catch(err){if(token===searchToken)$('candidates').textContent='Busca de endereços indisponível. Tente o GPS ou use "Selecionar local no mapa".';console.warn(err)}finally{clearTimeout(timeout);if(token===searchToken)$('searchBtn').disabled=false}};
 $('address').addEventListener('input',()=>{searchToken++;$('searchBtn').disabled=false;$('candidates').replaceChildren()});
-update();window.addEventListener('online',()=>{if(!loaded)update()});
+update();
+setInterval(()=>{if(!document.hidden)update()},REFRESH_MS);
+const resume=()=>{if(!document.hidden&&Date.now()-lastRefresh>=3000)update()};
+document.addEventListener('visibilitychange',resume);
+window.addEventListener('focus',resume);
+window.addEventListener('online',()=>update());
 });
 </script>
 </body></html>
